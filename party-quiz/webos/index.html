@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Квиз-Кнопка</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b1033; color: #fff; font-family: "LG Smart UI", Arial, sans-serif; overflow: hidden; }
+  #wrap { position: absolute; left: 0; right: 0; top: 0; bottom: 0; text-align: center; padding-top: 14vh; }
+  h1 { color: #ffd740; font-size: 7vh; margin: 0 0 3vh; }
+  p { font-size: 3vh; opacity: .85; margin: 1.5vh 0; }
+  #status { font-size: 3vh; min-height: 4vh; color: #90a4ff; }
+  .row { margin-top: 4vh; }
+  input { font-size: 4vh; padding: 1.4vh 2vw; width: 34vw; border-radius: 1.2vh; border: .4vh solid #3949ab; background: #141c55; color: #fff; text-align: center; }
+  button { font-size: 3.4vh; padding: 1.4vh 3vw; border-radius: 1.2vh; border: .4vh solid transparent; background: #283593; color: #fff; margin: 0 .6vw; }
+  button:focus, input:focus { border-color: #ffd740; outline: none; }
+  button.primary { background: #ffd740; color: #111; font-weight: bold; }
+  #found button { display: block; margin: 1.2vh auto; min-width: 40vw; }
+  small { display: block; font-size: 2.2vh; opacity: .55; margin-top: 5vh; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>Квиз-Кнопка</h1>
+  <p>Подключение к игровому серверу в вашей сети Wi-Fi</p>
+  <div id="status"></div>
+  <div id="found"></div>
+  <div class="row">
+    <input id="addr" placeholder="192.168.1.10:8080">
+    <button id="go" class="primary">Подключить</button>
+    <button id="scan">Искать снова</button>
+  </div>
+  <small>Сервер запускается на ноутбуке или Android-телефоне командой <b>node server.js</b>.<br>
+  Адрес сервера выводится в его консоли. Пульт: ← → для выбора, OK для нажатия.</small>
+</div>
+<script>
+(function () {
+  'use strict';
+  var PORT = 8080;
+  var $status = document.getElementById('status');
+  var $addr = document.getElementById('addr');
+  var $found = document.getElementById('found');
+  var saved = null;
+  try { saved = localStorage.getItem('kk_server'); } catch (e) {}
+  var scanning = false, foundList = [];
+
+  function setStatus(t) { $status.innerHTML = t; }
+  function norm(a) {
+    a = String(a || '').replace(/^\s+|\s+$/g, '').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (!a) return '';
+    if (a.indexOf(':') < 0) a += ':' + PORT;
+    return a;
+  }
+  function ping(addr, timeout, cb) {
+    var x = new XMLHttpRequest(), done = false;
+    function fin(ok) { if (!done) { done = true; cb(ok); } }
+    try {
+      x.open('GET', 'http://' + addr + '/api/ping', true);
+      x.timeout = timeout;
+      x.onload = function () {
+        try { fin(x.status === 200 && JSON.parse(x.responseText).app === 'kviz-knopka'); } catch (e) { fin(false); }
+      };
+      x.onerror = x.ontimeout = function () { fin(false); };
+      x.send();
+    } catch (e) { fin(false); }
+    setTimeout(function () { fin(false); }, timeout + 200);
+  }
+  function open(addr) {
+    try { localStorage.setItem('kk_server', addr); } catch (e) {}
+    setStatus('Открываю ' + addr + '…');
+    window.location.href = 'http://' + addr + '/tv';
+  }
+
+  // IP телевизора через системный сервис webOS (если доступен)
+  function tvIp(cb) {
+    var done = false;
+    function fin(ip) { if (!done) { done = true; cb(ip); } }
+    try {
+      var bridge = new PalmServiceBridge();
+      bridge.onservicecallback = function (msg) {
+        try {
+          var r = JSON.parse(msg);
+          var ip = (r.wifi && r.wifi.ipAddress) || (r.wired && r.wired.ipAddress);
+          fin(ip || null);
+        } catch (e) { fin(null); }
+      };
+      bridge.call('luna://com.webos.service.connectionmanager/getStatus', '{}');
+    } catch (e) { fin(null); }
+    setTimeout(function () { fin(null); }, 1500);
+  }
+
+  function addFound(addr) {
+    if (foundList.indexOf(addr) >= 0) return;
+    foundList.push(addr);
+    var b = document.createElement('button');
+    b.className = 'primary';
+    b.innerHTML = 'Сервер ' + addr;
+    b.onclick = function () { open(addr); };
+    $found.appendChild(b);
+    if (foundList.length === 1) b.focus();
+  }
+
+  function scanSubnets(subnets, done) {
+    var queue = [], i, j;
+    for (i = 0; i < subnets.length; i++) for (j = 1; j < 255; j++) queue.push(subnets[i] + '.' + j + ':' + PORT);
+    var active = 0, total = queue.length, checked = 0;
+    function next() {
+      while (active < 48 && queue.length) {
+        active++;
+        (function (a) {
+          ping(a, 1500, function (ok) {
+            active--; checked++;
+            if (ok) addFound(a);
+            if (!foundList.length) setStatus('Ищу сервер в сети… ' + Math.round(checked / total * 100) + '%');
+            if (!queue.length && !active) done(); else next();
+          });
+        })(queue.shift());
+      }
+    }
+    next();
+  }
+
+  function autoScan() {
+    if (scanning) return;
+    scanning = true;
+    foundList = []; $found.innerHTML = '';
+    setStatus('Ищу сервер в сети…');
+    tvIp(function (ip) {
+      var subnets = [];
+      if (ip) subnets.push(ip.split('.').slice(0, 3).join('.'));
+      var common = ['192.168.1', '192.168.0', '192.168.31', '192.168.88', '192.168.100', '10.0.0', '10.0.1'];
+      // Если IP телевизора известен — сканируем только его подсеть (быстро)
+      if (!ip) subnets = common;
+      scanSubnets(subnets, function () {
+        scanning = false;
+        if (!foundList.length) setStatus('Сервер не найден. Введите адрес вручную (показан в консоли сервера).');
+        else if (foundList.length === 1) { setStatus('Нашёл!'); open(foundList[0]); }
+        else setStatus('Найдено несколько серверов — выберите');
+      });
+    });
+  }
+
+  document.getElementById('go').onclick = function () {
+    var a = norm($addr.value);
+    if (!a) return;
+    setStatus('Проверяю ' + a + '…');
+    ping(a, 3000, function (ok) { if (ok) open(a); else setStatus('Нет ответа от ' + a + '. Проверьте адрес и что сервер запущен.'); });
+  };
+  document.getElementById('scan').onclick = autoScan;
+
+  // Навигация пультом: влево/вправо/вверх/вниз между элементами
+  document.addEventListener('keydown', function (e) {
+    var els = [].slice.call(document.querySelectorAll('button, input'));
+    var idx = els.indexOf(document.activeElement);
+    if (e.keyCode === 37 || e.keyCode === 38) { (els[idx - 1] || els[els.length - 1]).focus(); e.preventDefault(); }
+    if (e.keyCode === 39 || e.keyCode === 40) { (els[idx + 1] || els[0]).focus(); e.preventDefault(); }
+    if (e.keyCode === 13 && document.activeElement === $addr) document.getElementById('go').click();
+  });
+
+  // Старт: пробуем последний сервер, иначе ищем
+  if (saved) {
+    $addr.value = saved;
+    setStatus('Подключаюсь к ' + saved + '…');
+    ping(saved, 2500, function (ok) { if (ok) open(saved); else autoScan(); });
+  } else autoScan();
+  document.getElementById('go').focus();
+})();
+</script>
+</body>
+</html>

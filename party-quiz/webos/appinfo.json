@@ -1,0 +1,14 @@
+{
+  "id": "com.kvizknopka.tv",
+  "version": "1.0.0",
+  "vendor": "Kviz-Knopka",
+  "type": "web",
+  "main": "index.html",
+  "title": "Квиз-Кнопка",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#0b1033",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true,
+  "requiredPermissions": ["connectionmanager.query"]
+}

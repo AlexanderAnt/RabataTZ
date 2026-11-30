@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1033">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<title>Ведущий — Квиз-Кнопка</title>
+<link rel="stylesheet" href="/static/host.css">
+</head>
+<body>
+<div id="login" class="hidden">
+  <h1>Ведущий</h1>
+  <p>PIN показан на телевизоре и в консоли сервера</p>
+  <form id="loginForm"><input id="pin" inputmode="numeric" placeholder="PIN" autocomplete="off"><button>Войти</button></form>
+  <div class="err" id="loginErr"></div>
+</div>
+
+<div id="main" class="hidden">
+  <header>
+    <div id="hdr"></div>
+    <div class="hbtns">
+      <button id="undoBtn" class="ghost" title="Отменить последнее действие">↶ Отмена</button>
+      <button id="setBtn" class="ghost">⚙︎</button>
+    </div>
+  </header>
+  <section id="panel"></section>
+  <h3 class="sec">Игроки <span id="pcount"></span></h3>
+  <section id="players"></section>
+  <div id="toast" class="hidden"></div>
+</div>
+
+<div id="settings" class="modal hidden">
+  <div class="sheet">
+    <div class="sheethead"><b>Настройки</b><button class="ghost" id="closeSet">✕</button></div>
+
+    <h4>Wi-Fi для QR-кода на ТВ</h4>
+    <label>Сеть (SSID)<input id="s_wifiSsid"></label>
+    <label>Пароль<input id="s_wifiPass"></label>
+    <label>Шифрование<select id="s_wifiType"><option value="WPA">WPA/WPA2/WPA3</option><option value="WEP">WEP</option><option value="nopass">Без пароля</option></select></label>
+    <label class="row"><input type="checkbox" id="s_wifiHidden"> Скрытая сеть</label>
+
+    <h4>Адрес сервера</h4>
+    <label>IP для QR игроков<select id="s_hostIp"></select></label>
+
+    <h4>Правила</h4>
+    <label>Чтение вопроса, сек (кнопки закрыты)<input id="s_armDelay" type="number" min="0"></label>
+    <label>Ожидание нажатия, сек<input id="s_answerWindow" type="number" min="1"></label>
+    <label>После неверного ответа, сек<input id="s_rearmWindow" type="number" min="1"></label>
+    <label class="row"><input type="checkbox" id="s_wrongPenalty"> Штраф за неверный ответ</label>
+    <label>PIN ведущего<input id="s_pin"></label>
+    <button id="saveSet" class="primary">Сохранить</button>
+
+    <h4>Пакет вопросов</h4>
+    <label>Выбрать<select id="packSel"></select></label>
+    <button id="loadPack">Загрузить выбранный</button>
+    <label class="file">Загрузить свой .json<input type="file" id="packFile" accept=".json,application/json"></label>
+
+    <h4>Раунд</h4>
+    <div id="roundBtns" class="wrap"></div>
+
+    <h4>Игра</h4>
+    <div class="wrap">
+      <button data-act="lobby">Экран подключения</button>
+      <button data-act="results">Показать итоги</button>
+      <button data-act="reset" class="danger">Новая игра (обнулить счёт)</button>
+      <button data-act="resetAll" class="danger">Сбросить и игроков</button>
+    </div>
+  </div>
+</div>
+<script src="/static/host.js"></script>
+</body>
+</html>

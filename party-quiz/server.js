@@ -150,7 +150,19 @@ function loadPackFile(file) {
   writeJson(SETTINGS_FILE, settings);
 }
 function listPacks() {
-  try { return fs.readdirSync(PACKS).filter(f => f.endsWith('.json')); } catch (e) { return []; }
+  try {
+    return fs.readdirSync(PACKS).filter(f => f.endsWith('.json')).map(f => {
+      let title = f;
+      try { title = JSON.parse(fs.readFileSync(path.join(PACKS, f), 'utf8')).title || f; } catch (e) { /* */ }
+      return { file: f, title };
+    });
+  } catch (e) { return []; }
+}
+// Однократно: у тех, кто ещё не выбирал пак сам, включаем новый пак с медиа
+let packMigrated = false;
+if (!settings.packChosen && settings.packFile === 'sample.json' && fs.existsSync(path.join(PACKS, 'party-media.json'))) {
+  settings.packFile = 'party-media.json';
+  packMigrated = true;
 }
 try { loadPackFile(settings.packFile); } catch (e) {
   console.error('Не удалось загрузить пакет', settings.packFile, '-', e.message);
@@ -172,7 +184,10 @@ let game = {
 const saved = readJson(STATE_FILE, null);
 if (saved && saved.players) {
   game = Object.assign(game, saved);
-  if (game.phase === 'question' && game.current) { // таймеры не пережили перезапуск
+  if (packMigrated) { // табло от старого пака не подходит новому
+    game.used = {}; game.current = null; game.round = 0;
+    if (game.phase !== 'lobby') game.phase = 'board';
+  } else if (game.phase === 'question' && game.current) { // таймеры не пережили перезапуск
     delete game.used[qkey(game.current.r, game.current.c, game.current.q)];
     game.current = null;
     game.phase = 'board';
@@ -351,6 +366,7 @@ function hostAction(a, body) {
       break;
     }
     case 'pack': {
+      settings.packChosen = true;
       if (body.pack) {
         const p = validatePack(body.pack);
         const name = (String(body.name || p.title).replace(/[^\wА-Яа-яЁё.-]+/g, '_').replace(/\.json$/i, '') || 'pack') + '.json';

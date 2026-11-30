@@ -177,7 +177,7 @@
       const el = $('s_' + k);
       if (el.type === 'checkbox') el.checked = !!s[k]; else el.value = s[k];
     });
-    $('packSel').innerHTML = S.packs.map((f) => '<option' + (f === s.packFile ? ' selected' : '') + '>' + esc(f) + '</option>').join('');
+    $('packSel').innerHTML = S.packs.map((p) => '<option value="' + esc(p.file) + '"' + (p.file === s.packFile ? ' selected' : '') + '>' + esc(p.title) + ' (' + esc(p.file) + ')</option>').join('');
     $('roundBtns').innerHTML = S.rounds.map((r, i) => '<button data-round="' + i + '" class="' + (i === S.round ? 'cur' : '') + '">' + esc(r) + '</button>').join('');
     settingsFilled = true;
   }

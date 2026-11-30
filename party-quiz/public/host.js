@@ -93,6 +93,8 @@
       }
       case 'question': {
         let h = '<div class="qcat">' + esc(c.category) + ' · ' + c.value + '</div><div class="qtext">' + esc(c.text) + '</div>' +
+          (c.image ? '<img class="qthumb" src="' + esc(c.image) + '">' : '') +
+          (c.audio ? '<div class="note">🎵 На ТВ играет звук</div>' : '') + (c.video ? '<div class="note">🎬 На ТВ видео</div>' : '') +
           '<div class="qans">Ответ: <b>' + esc(c.answer) + '</b></div>';
         if (c.state === 'answering') {
           const p = player(c.answeringId);
@@ -193,14 +195,33 @@
     if (!confirm('Загрузить пакет? Табло начнётся заново (счёт сохранится).')) return;
     await act('pack', { file: $('packSel').value }); toast('Пакет загружен'); closeSettings();
   });
-  $('packFile').addEventListener('change', async (e) => {
-    const f = e.target.files[0]; if (!f) return;
+  async function loadPackFile(f) {
+    if (S && S.phase !== 'lobby' && !confirm('Загрузить пак «' + f.name + '»? Табло начнётся заново (счёт сохранится).')) return;
     try {
-      const pack = JSON.parse(await f.text());
-      await act('pack', { pack, name: f.name });
-      toast('Пакет «' + (pack.title || f.name) + '» загружен'); closeSettings();
-    } catch (err) { toast('Ошибка в файле: ' + err.message); }
-    e.target.value = '';
+      if (/\.siq$/i.test(f.name)) {
+        toast('Импорт «' + f.name + '»… (' + Math.round(f.size / 1048576) + ' МБ)');
+        const r = await fetch('/api/host/import?pin=' + encodeURIComponent(pin) + '&name=' + encodeURIComponent(f.name), { method: 'POST', body: f });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Ошибка импорта');
+        toast('«' + d.title + '»: ' + d.rounds + ' раунд(ов), ' + d.questions + ' вопросов' + (d.skippedFinals ? ' (финал пропущен)' : ''));
+      } else {
+        const pack = JSON.parse(await f.text());
+        await act('pack', { pack, name: f.name });
+        toast('Пакет «' + (pack.title || f.name) + '» загружен');
+      }
+      settingsFilled = false; closeSettings();
+    } catch (err) { toast('Ошибка: ' + err.message); }
+  }
+  $('packFile').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) loadPackFile(f); e.target.value = ''; });
+  // перетаскивание файла пака прямо в окно
+  document.addEventListener('dragover', (e) => e.preventDefault());
+  document.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const f = e.dataTransfer && e.dataTransfer.files[0];
+    if (!f) return;
+    if (/\.(siq|json)$/i.test(f.name)) loadPackFile(f);
+    else if (f.type.startsWith('image/')) useWifiImage(f);
+    else toast('Перетащите файл .siq, .json или картинку с QR Wi-Fi');
   });
 
   // На том же компьютере, где сервер, PIN не спрашиваем

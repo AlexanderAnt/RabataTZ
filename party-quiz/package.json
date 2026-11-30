@@ -7,7 +7,7 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node test/smoke.js"
+    "test": "node test/siq.js && node test/smoke.js"
   },
   "engines": { "node": ">=14" },
   "license": "MIT"

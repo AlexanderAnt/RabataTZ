@@ -92,3 +92,6 @@ kbd { background: #283593; border-radius: 6px; padding: 1px 6px; font: inherit; 
   header { margin-bottom: 18px; }
   #hdr { font-size: 18px; }
 }
+
+.qthumb { display: block; max-width: 100%; max-height: 180px; border-radius: 10px; margin: 0 0 10px; }
+.qtext { white-space: pre-line; }

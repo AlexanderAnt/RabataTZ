@@ -60,7 +60,7 @@ table.board td.used { background: rgba(29,42,143,.25); color: transparent; box-s
   -webkit-justify-content: center; justify-content: center; -webkit-align-items: center; align-items: center; text-align: center; padding: 0 4vw; }
 .qtext { font-size: 5.6vh; font-weight: 700; line-height: 1.25; }
 .qtext.long { font-size: 4.4vh; }
-.qimg { max-height: 38vh; max-width: 70vw; margin-bottom: 2.5vh; border-radius: 1.5vh; }
+.qimg { max-height: 45vh; max-width: 70vw; margin-bottom: 2.5vh; border-radius: 1.5vh; }
 .qstatus { height: 13vh; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
   -webkit-justify-content: center; justify-content: center; -webkit-align-items: center; align-items: center; }
 .status-text { font-size: 4.2vh; font-weight: 900; letter-spacing: .3vw; }
@@ -99,3 +99,12 @@ table.board td.used { background: rgba(29,42,143,.25); color: transparent; box-s
 #start p { font-size: 2.8vh; line-height: 1.5; opacity: .9; }
 #start small { font-size: 2vh; opacity: .6; }
 body.preview #conn { display: none !important; }
+
+.qmedia { text-align: center; }
+.qmedia .qimg { display: block; margin: 0 auto 2.5vh; }
+.qtext.none { display: none; }
+.qmedia video.qimg { max-height: 50vh; }
+.qaudio { font-size: 14vh; line-height: 1; color: #ffd740; margin-bottom: 2vh; -webkit-animation: pulse2 1.2s infinite; animation: pulse2 1.2s infinite; }
+@-webkit-keyframes pulse2 { 50% { opacity: .5; } }
+@keyframes pulse2 { 50% { opacity: .5; } }
+.qtext { white-space: pre-line; }

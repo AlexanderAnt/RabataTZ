@@ -100,6 +100,7 @@
   function renderQuestion() {
     var c = S.current, st = '', h;
     var long = c.text.length > 140 ? ' long' : '';
+    if (!c.text && (c.image || c.video)) long = ' none';
     if (c.state === 'reading') {
       st = '<div class="status-text wait">ВНИМАНИЕ…</div><div class="bar wait"><i id="barfill"></i></div>';
     } else if (c.state === 'armed') {
@@ -110,10 +111,40 @@
       st = '<div class="answerer" style="background:' + (p ? p.color : '#ffd740') + '">' + esc(p ? p.name : '?') + '</div>';
     }
     h = '<div class="q"><div class="qhead">' + esc(c.category) + '<span>' + c.value + '</span></div>' +
-      '<div class="qbody">' + (c.image ? '<img class="qimg" src="' + esc(c.image) + '">' : '') +
+      '<div class="qbody">' + (c.image || c.audio || c.video ? '<div id="qmedia"></div>' : '') +
       '<div class="qtext' + long + '">' + esc(c.text) + '</div></div>' +
       '<div class="qstatus">' + st + '</div></div>';
     return h;
+  }
+
+  // Медиа вопроса создаём один раз на вопрос и переносим между перерисовками,
+  // чтобы музыка/видео не начинались заново при каждом обновлении состояния.
+  var mediaKey = null, mediaEl = null;
+  function placeMedia() {
+    var c = S.current, slot = document.getElementById('qmedia');
+    var key = c && S.phase === 'question' ? S.round + '-' + c.c + '-' + c.q : null;
+    if (key !== mediaKey) {
+      if (mediaEl) { try { var v = mediaEl.querySelectorAll('audio,video'); for (var i = 0; i < v.length; i++) v[i].pause(); } catch (e) { /* */ } }
+      mediaEl = null; mediaKey = key;
+      if (key && (c.image || c.audio || c.video)) {
+        mediaEl = document.createElement('div');
+        mediaEl.className = 'qmedia';
+        var h = '';
+        if (c.image) h += '<img class="qimg" src="' + esc(c.image) + '">';
+        if (c.video) h += '<video class="qimg" src="' + esc(c.video) + '" autoplay playsinline' + (PREVIEW ? ' muted' : '') + '></video>';
+        if (c.audio) h += '<div class="qaudio">&#9835;</div><audio src="' + esc(c.audio) + '" autoplay' + (PREVIEW ? ' muted' : '') + '></audio>';
+        mediaEl.innerHTML = h;
+      }
+    }
+    if (slot && mediaEl && mediaEl.parentNode !== slot) slot.appendChild(mediaEl);
+    // кнопку нажали — музыку приглушаем, чтобы было слышно ответ
+    if (mediaEl && c) {
+      var a = mediaEl.querySelectorAll('audio,video');
+      for (var k = 0; k < a.length; k++) {
+        if (c.state === 'answering') a[k].pause();
+        else if (c.state === 'armed' && a[k].paused && !a[k].ended && a[k].currentTime > 0) { try { a[k].play(); } catch (e) { /* */ } }
+      }
+    }
   }
 
   function renderAnswer() {
@@ -180,6 +211,7 @@
     }
     $screen.style.bottom = S.phase === 'results' ? '0' : '';
     if (h !== lastHtml) { $screen.innerHTML = h; lastHtml = h; }
+    placeMedia();
     renderScores();
     // таймер
     var c = S.current;

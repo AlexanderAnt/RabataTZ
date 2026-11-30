@@ -18,6 +18,7 @@ const os = require('os');
 const crypto = require('crypto');
 const { execSync, execFile, spawn } = require('child_process');
 const qrcode = require('./lib/qrcode.js');
+const siq = require('./lib/siq.js');
 
 qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
 
@@ -135,7 +136,7 @@ function validatePack(p) {
         q.value = Number(q.value) || (qi + 1) * 100 * (ri + 1);
         q.text = String(q.text || '');
         q.answer = String(q.answer || '');
-        if (q.image) q.image = String(q.image);
+        ['image', 'audio', 'video'].forEach(k => { if (q[k]) q[k] = String(q[k]); else delete q[k]; });
       });
     });
   });
@@ -366,7 +367,7 @@ function publicView(role) {
     const Q = getQ(cur.r, cur.c, cur.q) || {};
     current = {
       c: cur.c, q: cur.q, category: R.categories[cur.c] ? R.categories[cur.c].name : '',
-      value: Q.value, text: Q.text, image: Q.image || null,
+      value: Q.value, text: Q.text, image: Q.image || null, audio: Q.audio || null, video: Q.video || null,
       state: cur.state, leftMs: cur.until ? Math.max(0, cur.until - Date.now()) : 0,
       answeringId: cur.answeringId, lastWrongId: cur.lastWrongId, locked: cur.locked,
       result: cur.result, winnerId: cur.winnerId,
@@ -436,13 +437,24 @@ const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.ico': 'image/x-icon',
+  '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.bmp': 'image/bmp',
   '.webmanifest': 'application/manifest+json',
 };
-function sendFile(res, file) {
-  fs.readFile(file, (err, buf) => {
-    if (err) { res.writeHead(404); return res.end('Not found'); }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
-    res.end(buf);
+function sendFile(res, file, req) {
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) { res.writeHead(404); return res.end('Not found'); }
+    const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
+    // Range нужен Safari для аудио/видео
+    const m = req && /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
+    if (m) {
+      const start = m[1] ? +m[1] : Math.max(0, st.size - +m[2]);
+      const end = m[1] && m[2] ? Math.min(+m[2], st.size - 1) : st.size - 1;
+      if (start >= st.size || start > end) { res.writeHead(416, { 'Content-Range': 'bytes */' + st.size }); return res.end(); }
+      res.writeHead(206, { 'Content-Type': type, 'Content-Range': 'bytes ' + start + '-' + end + '/' + st.size, 'Content-Length': end - start + 1, 'Accept-Ranges': 'bytes' });
+      return fs.createReadStream(file, { start, end }).pipe(res);
+    }
+    res.writeHead(200, { 'Content-Type': type, 'Content-Length': st.size, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-cache' });
+    fs.createReadStream(file).pipe(res);
   });
 }
 function safeJoin(base, rel) {
@@ -452,6 +464,14 @@ function safeJoin(base, rel) {
 function json(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
   res.end(JSON.stringify(obj));
+}
+function readRaw(req, limit) {
+  return new Promise((resolve, reject) => {
+    let size = 0; const chunks = [];
+    req.on('data', d => { size += d.length; if (size > limit) { reject(new Error('Файл слишком большой')); req.destroy(); } else chunks.push(d); });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
 }
 function readBody(req) {
   return new Promise((resolve, reject) => {
@@ -475,7 +495,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/host') return sendFile(res, path.join(PUB, 'host.html'));
     if (p === '/manifest.webmanifest') return sendFile(res, path.join(PUB, 'manifest.webmanifest'));
     if (p.startsWith('/static/')) { const f = safeJoin(PUB, p.slice(8)); return f ? sendFile(res, f) : json(res, 404, {}); }
-    if (p.startsWith('/media/')) { const f = safeJoin(path.join(PACKS, 'media'), p.slice(7)); return f ? sendFile(res, f) : json(res, 404, {}); }
+    if (p.startsWith('/media/')) { const f = safeJoin(path.join(PACKS, 'media'), p.slice(7)); return f ? sendFile(res, f, req) : json(res, 404, {}); }
 
     if (p === '/qr.svg') {
       const text = u.searchParams.get('d') || '';
@@ -511,6 +531,24 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method !== 'POST') return json(res, 404, { error: 'not found' });
+
+    // Импорт пака .siq: тело запроса — сам файл
+    if (p === '/api/host/import') {
+      if (!isLocal(req) && u.searchParams.get('pin') !== settings.pin) return json(res, 403, { error: 'Неверный PIN' });
+      const buf = await readRaw(req, 500e6);
+      const base = String(u.searchParams.get('name') || 'pack').replace(/\.siq$/i, '');
+      const slug = base.replace(/[^\wА-Яа-яЁё.-]+/g, '_').slice(0, 60) || 'pack';
+      const mediaDir = path.join(PACKS, 'media', slug);
+      fs.rmSync(mediaDir, { recursive: true, force: true });
+      const r = siq.convert(buf, { mediaDir, mediaUrl: '/media/' + encodeURIComponent(slug) + '/' });
+      validatePack(r.pack);
+      fs.writeFileSync(path.join(PACKS, slug + '.json'), JSON.stringify(r.pack, null, 2));
+      hostAction('pack', { file: slug + '.json' });
+      broadcast();
+      console.log('  Импортирован пак «' + r.pack.title + '»: ' + r.info.rounds + ' раунд(ов), ' + r.info.questions + ' вопросов');
+      return json(res, 200, Object.assign({ ok: true, title: r.pack.title }, r.info));
+    }
+
     const body = await readBody(req);
 
     if (p === '/api/join') {

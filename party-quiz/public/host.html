@@ -47,6 +47,8 @@
     <div class="sheethead"><b>Настройки</b><button class="ghost" id="closeSet">✕</button></div>
 
     <h4>Wi-Fi для QR-кода на ТВ</h4>
+    <label class="file" id="wifiQrLabel">📷 Загрузить QR-код Wi-Fi (скриншот или фото)<input type="file" id="wifiQrFile" accept="image/*"></label>
+    <div class="note" style="margin:-2px 0 12px">или скопируйте картинку и нажмите ⌘V здесь</div>
     <label>Сеть (SSID)<input id="s_wifiSsid"></label>
     <label>Пароль<input id="s_wifiPass"></label>
     <button id="keychain" class="hidden">🔑 Взять пароль из Связки ключей macOS</button>
@@ -81,6 +83,7 @@
     </div>
   </div>
 </div>
+<script src="/static/vendor/jsQR.js" defer></script>
 <script src="/static/host.js"></script>
 </body>
 </html>

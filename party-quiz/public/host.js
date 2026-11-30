@@ -221,6 +221,61 @@
     try { const d = await act('keychain', { ssid }); $('s_wifiPass').value = d.pass; toast('Пароль получен — нажмите «Сохранить»'); } catch (e) { /* toast уже показан */ }
   });
 
+  // ------------------------------------------------------------ QR-код Wi-Fi с картинки
+  // Формат: WIFI:T:WPA;S:имя;P:пароль;H:true;;  (\ экранирует ; , : " \)
+  function parseWifi(text) {
+    if (!/^WIFI:/i.test(text)) return null;
+    const out = {}; let key = '', val = '', inKey = true, escp = false;
+    for (const ch of text.slice(5)) {
+      if (escp) { val += ch; escp = false; continue; }
+      if (inKey) { if (ch === ':') inKey = false; else if (ch !== ';') key += ch; continue; }
+      if (ch === '\\') escp = true;
+      else if (ch === ';') { out[key.trim().toUpperCase()] = val; key = ''; val = ''; inKey = true; }
+      else val += ch;
+    }
+    if (!inKey && key) out[key.trim().toUpperCase()] = val;
+    const unq = (v) => (v && v.length > 1 && v[0] === '"' && v[v.length - 1] === '"' ? v.slice(1, -1) : v || '');
+    const t = (out.T || '').toUpperCase();
+    return { ssid: unq(out.S), pass: unq(out.P), type: !t || t === 'NOPASS' ? 'nopass' : t === 'WEP' ? 'WEP' : 'WPA', hidden: /^true$/i.test(out.H || '') };
+  }
+  function decodeImage(blob) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        // пробуем несколько масштабов: большие фото сжимаем, маленькие скриншоты увеличиваем
+        for (const max of [1200, 800, 2000, 500]) {
+          const k = Math.min(max / img.width, max / img.height, img.width < 400 ? 3 : 1);
+          const w = Math.round(img.width * k), h = Math.round(img.height * k);
+          const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+          const r = window.jsQR && jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' });
+          if (r && r.data) { URL.revokeObjectURL(img.src); return resolve(r.data); }
+        }
+        URL.revokeObjectURL(img.src);
+        reject(new Error('QR-код на картинке не найден'));
+      };
+      img.onerror = () => reject(new Error('Не удалось открыть картинку'));
+      img.src = URL.createObjectURL(blob);
+    });
+  }
+  async function useWifiImage(blob) {
+    try {
+      const text = await decodeImage(blob);
+      const w = parseWifi(text);
+      if (!w || !w.ssid) throw new Error('Это не QR-код Wi-Fi: ' + text.slice(0, 40));
+      $('s_wifiSsid').value = w.ssid; $('s_wifiPass').value = w.pass;
+      $('s_wifiType').value = w.type; $('s_wifiHidden').checked = w.hidden;
+      await act('settings', { wifiSsid: w.ssid, wifiPass: w.pass, wifiType: w.type, wifiHidden: w.hidden });
+      toast('Wi-Fi «' + w.ssid + '» сохранён — QR уже на телевизоре');
+    } catch (e) { toast(e.message); }
+  }
+  $('wifiQrFile').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) useWifiImage(f); e.target.value = ''; });
+  document.addEventListener('paste', (e) => {
+    if ($('settings').classList.contains('hidden')) return;
+    const item = [...(e.clipboardData || {}).items || []].find((i) => i.type.startsWith('image/'));
+    if (item) { e.preventDefault(); useWifiImage(item.getAsFile()); }
+  });
+
   document.addEventListener('keydown', (e) => {
     if (!S || !$('settings').classList.contains('hidden')) return;
     if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;

@@ -217,7 +217,7 @@
     var c = S.current;
     if (S.phase === 'question' && c && (c.state === 'reading' || c.state === 'armed') && c.leftMs > 0) {
       deadline = Date.now() + c.leftMs;
-      total = c.leftMs;
+      total = Math.max(c.totalMs || 0, c.leftMs);
     } else deadline = 0;
   }
 

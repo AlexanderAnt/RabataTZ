@@ -74,9 +74,12 @@ const host = (action, extra) => req('POST', '/api/host', Object.assign({ pin: '1
     assert.equal(tv.last.current.state, 'armed');
     assert.equal((await req('POST', '/api/buzz', { token: a.token })).body.status, 'first');
     assert.equal((await req('POST', '/api/buzz', { token: b.token })).body.status, 'late');
+    sb.req.destroy(); // у Бори погас экран — он «офлайн», но всё равно может отвечать
+    await wait(100);
     await host('judge', { correct: false });
     await wait(50);
     assert.equal(tv.last.players.find(p => p.id === a.id).score, -100);
+    assert.ok(tv.last.current.leftMs <= 2000, 'время продолжает идти, а не начинается заново');
     assert.equal(tv.last.current.state, 'armed');
     assert.equal((await req('POST', '/api/buzz', { token: a.token })).body.status, 'locked');
     assert.equal((await req('POST', '/api/buzz', { token: b.token })).body.status, 'first');

@@ -51,7 +51,7 @@ const settings = Object.assign({
   hostIp: '',            // пусто = определить автоматически
   armDelay: 3,           // сек: чтение вопроса, кнопки ещё закрыты
   answerWindow: 15,      // сек: сколько ждём нажатия
-  rearmWindow: 10,       // сек: после неверного ответа
+  rearmWindow: 5,        // сек: минимум времени, если после неверного ответа осталось меньше
   wrongPenalty: true,    // минус за неверный ответ
   packFile: 'sample.json',
   pin: process.env.HOST_PIN || String(1000 + Math.floor(Math.random() * 9000)),
@@ -236,6 +236,11 @@ function arm(sec) {
   cur.until = Date.now() + sec * 1000;
   timer = setTimeout(() => { reveal('timeout'); broadcast(); emit('sound', { type: 'timeout' }); }, sec * 1000);
 }
+// Продолжить отсчёт с того места, где его остановило нажатие (но не меньше rearmWindow)
+function resume() {
+  const left = (game.current.leftMs || 0) / 1000;
+  arm(Math.max(left, settings.rearmWindow));
+}
 function reveal(result) {
   clearTimer();
   if (!game.current) return;
@@ -271,6 +276,7 @@ function buzz(p) {
   clearTimer();
   cur.state = 'answering';
   cur.answeringId = p.id;
+  cur.leftMs = Math.max(0, cur.until - Date.now()); // время на табло «замирает», пока игрок отвечает
   cur.until = 0;
   emit('sound', { type: 'buzz', id: p.id });
   return { status: 'first' };
@@ -292,9 +298,11 @@ function judge(correct) {
     cur.locked.push(cur.answeringId);
     cur.lastWrongId = cur.answeringId;
     emit('sound', { type: 'wrong' });
-    const left = game.players.filter(x => online[x.id] && cur.locked.indexOf(x.id) < 0);
+    // Остальные могут отвечать, пока не ответили все игроки. Офлайн-статус не учитываем:
+    // телефон с погасшим экраном часто выглядит «офлайн», но игрок за столом.
+    const left = game.players.filter(x => cur.locked.indexOf(x.id) < 0);
     if (!left.length) reveal('nobody');
-    else arm(settings.rearmWindow);
+    else resume();
   }
 }
 
@@ -304,7 +312,7 @@ function hostAction(a, body) {
     case 'open': openQuestion(Number(body.c), Number(body.q)); break;
     case 'armNow':
       if (game.current && game.current.state === 'reading') arm(settings.answerWindow);
-      else if (game.current && game.current.state === 'answering') arm(settings.rearmWindow);
+      else if (game.current && game.current.state === 'answering') resume();
       break;
     case 'judge': judge(!!body.correct); break;
     case 'reveal': if (game.current) { snapshot(); reveal('nobody'); } break;
@@ -369,6 +377,7 @@ function publicView(role) {
       c: cur.c, q: cur.q, category: R.categories[cur.c] ? R.categories[cur.c].name : '',
       value: Q.value, text: Q.text, image: Q.image || null, audio: Q.audio || null, video: Q.video || null,
       state: cur.state, leftMs: cur.until ? Math.max(0, cur.until - Date.now()) : 0,
+      totalMs: (cur.state === 'reading' ? settings.armDelay : Math.max(settings.answerWindow, settings.rearmWindow)) * 1000,
       answeringId: cur.answeringId, lastWrongId: cur.lastWrongId, locked: cur.locked,
       result: cur.result, winnerId: cur.winnerId,
       answer: (game.phase === 'answer' || role === 'host') ? Q.answer : null,

@@ -12,7 +12,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kk-'));
 for (const d of ['lib', 'public', 'packs']) fs.cpSync(path.join(__dirname, '..', d), path.join(tmp, d), { recursive: true });
 fs.copyFileSync(path.join(__dirname, '..', 'server.js'), path.join(tmp, 'server.js'));
 
-const srv = spawn(process.execPath, ['server.js'], { cwd: tmp, env: Object.assign({}, process.env, { PORT, HOST_PIN: '1234' }) });
+const srv = spawn(process.execPath, ['server.js', '--no-open'], { cwd: tmp, env: Object.assign({}, process.env, { PORT, HOST_PIN: '1234' }) });
 let out = ''; srv.stdout.on('data', d => out += d); srv.stderr.on('data', d => out += d);
 
 function req(method, p, body) {
@@ -47,7 +47,8 @@ const host = (action, extra) => req('POST', '/api/host', Object.assign({ pin: '1
     await wait(600);
     assert.equal((await req('GET', '/api/ping')).body.app, 'kviz-knopka');
     assert.equal((await host('login')).code, 200);
-    assert.equal((await req('POST', '/api/host', { pin: '0000', action: 'start' })).code, 403);
+    // с того же компьютера ведущему PIN не нужен
+    assert.equal((await req('POST', '/api/host', { pin: '', action: 'login' })).body.local, true);
 
     const a = (await req('POST', '/api/join', { name: 'Аня' })).body;
     const b = (await req('POST', '/api/join', { name: 'Боря' })).body;

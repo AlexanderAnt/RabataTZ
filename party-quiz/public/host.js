@@ -4,7 +4,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let pin = '';
   try { pin = localStorage.getItem('kk_pin') || ''; } catch (e) { /* */ }
-  let S = null, es = null, settingsFilled = false;
+  let S = null, es = null, settingsFilled = false, isLocal = false;
 
   // ------------------------------------------------------------ API
   async function act(action, extra) {
@@ -25,7 +25,7 @@
     e.preventDefault();
     pin = $('pin').value.trim();
     const r = await fetch('/api/host', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin, action: 'login' }) });
-    if (r.ok) { try { localStorage.setItem('kk_pin', pin); } catch (err) { /* */ } start(); }
+    if (r.ok) { try { localStorage.setItem('kk_pin', pin); } catch (err) { /* */ } isLocal = !!(await r.json()).local; start(); }
     else $('loginErr').textContent = 'Неверный PIN';
   });
 
@@ -139,6 +139,7 @@
   document.addEventListener('click', async (e) => {
     const t = e.target.closest('button,[data-chooser]');
     if (!t || t.disabled) return;
+    if (t.blur) t.blur(); // чтобы пробел/Enter не «нажимали» эту кнопку повторно
     const d = t.dataset;
     if (d.act) {
       if (d.act === 'reset') { if (confirm('Обнулить счёт и начать заново?')) await act('reset'); }
@@ -202,8 +203,39 @@
     e.target.value = '';
   });
 
-  if (pin) {
-    fetch('/api/host', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin, action: 'login' }) })
-      .then((r) => (r.ok ? start() : showLogin())).catch(showLogin);
-  } else showLogin();
+  // На том же компьютере, где сервер, PIN не спрашиваем
+  fetch('/api/host', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin, action: 'login' }) })
+    .then((r) => (r.ok ? r.json().then((d) => { isLocal = !!d.local; $('keychain').classList.toggle('hidden', !isLocal || !/Mac/.test(navigator.platform)); start(); }) : showLogin()))
+    .catch(showLogin);
+
+  // ------------------------------------------------------------ ноутбук: превью табло, окно ТВ, клавиши
+  const frame = $('prevFrame');
+  function fitPreview() { const w = $('preview').clientWidth; if (w) frame.style.transform = 'scale(' + (w / 1920) + ')'; }
+  if (window.ResizeObserver) new ResizeObserver(fitPreview).observe($('preview')); else window.addEventListener('resize', fitPreview);
+  fitPreview();
+  $('openTv').addEventListener('click', () => window.open('/tv', 'kk_tv', 'popup,width=1280,height=760'));
+
+  $('keychain').addEventListener('click', async () => {
+    const ssid = $('s_wifiSsid').value.trim();
+    toast('Подтвердите доступ в окне macOS…');
+    try { const d = await act('keychain', { ssid }); $('s_wifiPass').value = d.pass; toast('Пароль получен — нажмите «Сохранить»'); } catch (e) { /* toast уже показан */ }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!S || !$('settings').classList.contains('hidden')) return;
+    if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    const c = S.current;
+    const k = e.code;
+    if ((e.metaKey || e.ctrlKey) && k === 'KeyZ') { e.preventDefault(); act('undo'); return; }
+    if (S.phase === 'question' && c && c.state === 'answering') {
+      if (k === 'Enter' || k === 'NumpadEnter') { e.preventDefault(); act('judge', { correct: true }); }
+      else if (k === 'Backspace' || k === 'Delete') { e.preventDefault(); act('judge', { correct: false }); }
+    } else if (k === 'Space') {
+      e.preventDefault();
+      if (S.phase === 'question' && c && c.state === 'reading') act('armNow');
+      else if (S.phase === 'question') act('reveal');
+      else if (S.phase === 'answer') act('board');
+      else if (S.phase === 'lobby' && S.players.length) act('start');
+    }
+  });
 })();

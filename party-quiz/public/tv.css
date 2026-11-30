@@ -40,7 +40,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1033; col
 .qrcard.nowifi { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; -webkit-justify-content: center; justify-content: center; }
 .qrcard.nowifi .cap { font-size: 2.2vh; opacity: .7; }
 .arrow { -webkit-align-self: center; align-self: center; font-size: 7vh; color: #ffd740; }
-.hostline { position: absolute; left: 3vw; bottom: 15.5vh; font-size: 1.8vh; opacity: .5; }
 .waiting { font-size: 2.6vh; margin-top: 2.4vh; opacity: .85; }
 
 /* ---------- табло */
@@ -93,3 +92,10 @@ table.board td.used { background: rgba(29,42,143,.25); color: transparent; box-s
 
 #flash { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; opacity: 0; -webkit-transition: opacity .5s; transition: opacity .5s; }
 #flash.on { opacity: .35; -webkit-transition: none; transition: none; }
+
+#start { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(5,8,30,.88); cursor: pointer; z-index: 5;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; text-align: center; }
+#start b { display: block; font-size: 5vh; color: #ffd740; }
+#start p { font-size: 2.8vh; line-height: 1.5; opacity: .9; }
+#start small { font-size: 2vh; opacity: .6; }
+body.preview #conn { display: none !important; }

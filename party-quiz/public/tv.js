@@ -23,9 +23,12 @@
   function name(id) { var p = byId(id); return p ? p.name : '—'; }
 
   // ------------------------------------------------------------ звук
+  var PREVIEW = /[?&]preview=1/.test(location.search);   // мини-копия табло на экране ведущего
+  var WEBOS = /Web0S|webOS/i.test(navigator.userAgent);
   var AC = window.AudioContext || window.webkitAudioContext;
   var ctx = null;
   function tone(freq, dur, type, when, vol) {
+    if (PREVIEW) return;
     try {
       if (!ctx) ctx = new AC();
       var t = ctx.currentTime + (when || 0);
@@ -71,7 +74,6 @@
       '<div class="cap"><b>' + esc(j.url) + '</b><small>Android и iPhone</small></div></div>' +
       '</div>' +
       '<div class="waiting">' + (n ? 'Игроков: <b>' + n + '</b> · нажмите кнопку на телефоне, чтобы проверить' : 'Ждём игроков…') + '</div>' +
-      '<div class="hostline">Ведущий: ' + esc(j.hostUrl) + ' &nbsp; PIN ' + esc(j.pin) + '</div>' +
       '</div>';
   }
 
@@ -230,9 +232,39 @@
   }
   connect();
 
-  // На webOS «Назад» не должен закрывать приложение случайно
+  // ------------------------------------------------------------ звук и полный экран
+  // Браузер на компьютере не даёт играть звук без клика по странице — просим кликнуть один раз.
+  function unlockAudio() {
+    try { if (!ctx) ctx = new AC(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) { /* */ }
+  }
+  function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function toggleFull() {
+    var d = document.documentElement;
+    try {
+      if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else (d.requestFullscreen || d.webkitRequestFullscreen).call(d);
+    } catch (e) { /* */ }
+  }
+  var $start = document.getElementById('start');
+  if (PREVIEW) {
+    document.body.className += ' preview';
+  } else if (!WEBOS && $start) {
+    $start.className = '';
+    $start.onclick = function () { unlockAudio(); toggleFull(); sounds.open(); $start.className = 'hidden'; };
+  }
+
   document.addEventListener('keydown', function (e) {
+    // На webOS «Назад» не должен закрывать приложение случайно
     if (e.keyCode === 461 || e.keyCode === 8) { e.preventDefault(); }
-    if (ctx && ctx.state === 'suspended') ctx.resume();
+    if (e.keyCode === 70) toggleFull(); // F
+    unlockAudio();
+    if ($start && !PREVIEW) $start.className = 'hidden';
+  });
+  document.addEventListener('click', unlockAudio);
+  // Курсор прячем, если мышь не двигается
+  var curT = null;
+  document.addEventListener('mousemove', function () {
+    document.body.style.cursor = 'default';
+    clearTimeout(curT); curT = setTimeout(function () { document.body.style.cursor = 'none'; }, 1500);
   });
 })();

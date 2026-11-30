@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
-const { execSync } = require('child_process');
+const { execSync, execFile, spawn } = require('child_process');
 const qrcode = require('./lib/qrcode.js');
 
 qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
@@ -59,7 +59,7 @@ if (process.env.HOST_PIN) settings.pin = process.env.HOST_PIN;
 
 function detectSsid() {
   const tries = {
-    darwin: ['networksetup -getairportnetwork en0', 'networksetup -getairportnetwork en1'],
+    darwin: ['ipconfig getsummary en0', 'networksetup -getairportnetwork en0', 'ipconfig getsummary en1', 'networksetup -getairportnetwork en1'],
     linux: ['iwgetid -r', 'nmcli -t -f active,ssid dev wifi'],
     win32: ['netsh wlan show interfaces'],
   }[process.platform] || [];
@@ -67,6 +67,7 @@ function detectSsid() {
     try {
       const out = execSync(cmd, { timeout: 2000, stdio: ['ignore', 'pipe', 'ignore'] }).toString();
       let m;
+      if (/redacted/i.test(out)) continue; // macOS 14+ скрывает SSID без прав «Службы геолокации»
       if ((m = out.match(/Current Wi-Fi Network:\s*(.+)/))) return m[1].trim();
       if ((m = out.match(/^yes:(.+)$/m))) return m[1].trim();
       if ((m = out.match(/^\s*SSID\s*:\s*(.+)$/m))) return m[1].trim();
@@ -94,6 +95,17 @@ function lanIps() {
     }
   }
   return res.sort((a, b) => b.score - a.score);
+}
+function ownAddresses() {
+  const set = new Set(['127.0.0.1', '::1']);
+  const ifs = os.networkInterfaces();
+  Object.keys(ifs).forEach(n => (ifs[n] || []).forEach(a => set.add(a.address)));
+  return set;
+}
+// Запрос с этого же компьютера (ведущий на макбуке) — PIN не нужен
+function isLocal(req) {
+  const a = String(req.socket.remoteAddress || '').replace(/^::ffff:/, '');
+  return ownAddresses().has(a);
 }
 function hostIp() { return settings.hostIp || (lanIps()[0] || {}).address || 'localhost'; }
 function baseUrl() { return 'http://' + hostIp() + (PORT === 80 ? '' : ':' + PORT); }
@@ -383,7 +395,7 @@ function publicView(role) {
       hostUrl: baseUrl() + '/host',
     },
   };
-  if (role === 'tv' || role === 'host') v.join.pin = settings.pin;
+  if (role === 'host') v.join.pin = settings.pin;
   if (role === 'host') {
     v.settings = Object.assign({}, settings);
     v.ips = lanIps();
@@ -481,7 +493,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/events') {
       const role = u.searchParams.get('role') || 'player';
       const c = { res, role, playerId: null };
-      if (role === 'host' && u.searchParams.get('pin') !== settings.pin) return json(res, 403, { error: 'Неверный PIN' });
+      if (role === 'host' && !isLocal(req) && u.searchParams.get('pin') !== settings.pin) return json(res, 403, { error: 'Неверный PIN' });
       if (role === 'player') {
         const pl = game.players.find(x => x.token === u.searchParams.get('token'));
         if (!pl) return json(res, 401, { error: 'unknown player' });
@@ -522,8 +534,19 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (p === '/api/host') {
-      if (String(body.pin) !== settings.pin) return json(res, 403, { error: 'Неверный PIN' });
-      if (body.action === 'login') return json(res, 200, { ok: true });
+      const local = isLocal(req);
+      if (!local && String(body.pin) !== settings.pin) return json(res, 403, { error: 'Неверный PIN' });
+      if (body.action === 'login') return json(res, 200, { ok: true, local });
+      if (body.action === 'keychain') {
+        // macOS покажет системное окно с запросом пароля администратора / Touch ID
+        if (!local || process.platform !== 'darwin') return json(res, 400, { error: 'Только на Mac, где запущен сервер' });
+        const ssid = String(body.ssid || settings.wifiSsid || '');
+        if (!ssid) return json(res, 400, { error: 'Сначала укажите имя сети' });
+        return execFile('security', ['find-generic-password', '-D', 'AirPort network password', '-a', ssid, '-w'], { timeout: 120000 }, (err, out) => {
+          if (err) return json(res, 400, { error: 'Пароль не найден в Связке ключей или доступ отклонён' });
+          json(res, 200, { pass: String(out).trim() });
+        });
+      }
       hostAction(body.action, body);
       broadcast();
       return json(res, 200, { ok: true });
@@ -538,12 +561,33 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, '0.0.0.0', () => {
   const b = baseUrl();
   console.log('\n  🎮  Квиз-Кнопка запущена\n');
-  console.log('  Телевизор:  ' + b + '/tv');
-  console.log('  Ведущий:    ' + b + '/host     PIN: ' + settings.pin);
+  console.log('  Ведущий:    http://localhost:' + PORT + '/host   (на этом компьютере без PIN)');
+  console.log('  Табло (ТВ): http://localhost:' + PORT + '/tv     — окно перетащите на телевизор');
+  console.log('  С телефона: ' + b + '/host   PIN: ' + settings.pin);
   console.log('  Игроки:     ' + b + '/');
   console.log('  Пакет:      ' + settings.packFile + ' — ' + pack.title);
   console.log('  Wi-Fi:      ' + (settings.wifiSsid || '(не задан — укажите в настройках ведущего)'));
   const ips = lanIps();
   if (ips.length > 1) console.log('  Другие IP:  ' + ips.slice(1).map(i => i.address + ' (' + i.name + ')').join(', '));
   console.log('');
+  if (process.platform === 'darwin') {
+    // не даём макбуку уснуть, пока идёт игра
+    try { spawn('caffeinate', ['-dis', '-w', String(process.pid)], { stdio: 'ignore', detached: true }).unref(); } catch (e) { /* */ }
+    if (process.argv.indexOf('--no-open') < 0) openWindows();
+  }
 });
+
+// Открываем два окна: пульт ведущего и отдельное окно табло (его перетаскивают на ТВ)
+function openWindows() {
+  const local = 'http://localhost:' + PORT;
+  const chrome = ['/Applications/Google Chrome.app', path.join(os.homedir(), 'Applications/Google Chrome.app')].find(p => fs.existsSync(p));
+  const run = (args) => { try { spawn('open', args, { stdio: 'ignore', detached: true }).unref(); } catch (e) { /* */ } };
+  if (chrome) {
+    run(['-na', chrome, '--args', '--new-window', local + '/host']);
+    // --app: окно без вкладок и адресной строки — идеально для телевизора
+    setTimeout(() => run(['-na', chrome, '--args', '--app=' + local + '/tv']), 700);
+  } else {
+    run([local + '/host']);
+    setTimeout(() => run([local + '/tv']), 700);
+  }
+}

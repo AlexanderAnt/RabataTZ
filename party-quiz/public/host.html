@@ -25,9 +25,20 @@
       <button id="setBtn" class="ghost">⚙︎</button>
     </div>
   </header>
-  <section id="panel"></section>
-  <h3 class="sec">Игроки <span id="pcount"></span></h3>
-  <section id="players"></section>
+  <div class="cols">
+    <div class="left">
+      <section id="panel"></section>
+      <div class="keys desk">Клавиши: <kbd>Enter</kbd> верно · <kbd>Backspace</kbd> неверно · <kbd>Пробел</kbd> дальше (открыть кнопки / показать ответ / к табло) · <kbd>⌘Z</kbd> отмена</div>
+    </div>
+    <div class="right">
+      <div class="desk">
+        <div class="prevhead"><span>Сейчас на телевизоре</span><button class="ghost" id="openTv">Открыть окно табло ↗</button></div>
+        <div id="preview"><iframe id="prevFrame" src="/tv?preview=1" tabindex="-1" title="Табло"></iframe></div>
+      </div>
+      <h3 class="sec">Игроки <span id="pcount"></span></h3>
+      <section id="players"></section>
+    </div>
+  </div>
   <div id="toast" class="hidden"></div>
 </div>
 
@@ -38,6 +49,7 @@
     <h4>Wi-Fi для QR-кода на ТВ</h4>
     <label>Сеть (SSID)<input id="s_wifiSsid"></label>
     <label>Пароль<input id="s_wifiPass"></label>
+    <button id="keychain" class="hidden">🔑 Взять пароль из Связки ключей macOS</button>
     <label>Шифрование<select id="s_wifiType"><option value="WPA">WPA/WPA2/WPA3</option><option value="WEP">WEP</option><option value="nopass">Без пароля</option></select></label>
     <label class="row"><input type="checkbox" id="s_wifiHidden"> Скрытая сеть</label>
 

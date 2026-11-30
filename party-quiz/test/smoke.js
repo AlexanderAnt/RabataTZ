@@ -47,6 +47,7 @@ const host = (action, extra) => req('POST', '/api/host', Object.assign({ pin: '1
     await wait(600);
     assert.equal((await req('GET', '/api/ping')).body.app, 'kviz-knopka');
     assert.equal((await host('login')).code, 200);
+    await host('pack', { file: 'sample.json' });
     // с того же компьютера ведущему PIN не нужен
     assert.equal((await req('POST', '/api/host', { pin: '', action: 'login' })).body.local, true);
 

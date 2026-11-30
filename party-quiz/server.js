@@ -53,7 +53,7 @@ const settings = Object.assign({
   answerWindow: 15,      // сек: сколько ждём нажатия
   rearmWindow: 5,        // сек: минимум времени, если после неверного ответа осталось меньше
   wrongPenalty: true,    // минус за неверный ответ
-  packFile: 'sample.json',
+  packFile: 'party-media.json',
   pin: process.env.HOST_PIN || String(1000 + Math.floor(Math.random() * 9000)),
 }, readJson(SETTINGS_FILE, {}));
 if (process.env.HOST_PIN) settings.pin = process.env.HOST_PIN;

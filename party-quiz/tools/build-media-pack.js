@@ -9,6 +9,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
+const medieval = require('./medieval-brands.js');
 
 const ROOT = path.join(__dirname, '..');
 const SLUG = 'party-media';
@@ -127,6 +128,14 @@ async function makeImages(browser) {
     await page.setContent('<style>body{margin:0}#c{width:1000px;height:380px;display:flex;align-items:center;justify-content:center;gap:40px;background:#fff;border-radius:40px;font:220px "Noto Color Emoji"}</style><div id="c">' + [...new Intl.Segmenter().segment(e)].map(s => '<span>' + s.segment + '</span>').join('') + '</div>');
     await page.locator('#c').screenshot({ path: path.join(OUT, 'emoji-' + k + '.png'), omitBackground: true });
     res['emoji-' + k] = URL + 'emoji-' + k + '.png';
+  }
+  // «Бренды средних веков» — гербы на пергаменте
+  for (const k of Object.keys(medieval.BRANDS)) {
+    await page.setViewportSize({ width: 1200, height: 800 });
+    await page.setContent(medieval.html(k));
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('#card').screenshot({ path: path.join(OUT, 'medieval-' + k + '.png'), omitBackground: true });
+    res['medieval-' + k] = URL + 'medieval-' + k + '.png';
   }
   await page.close();
   return res;
@@ -258,6 +267,13 @@ async function makeVideos(browser) {
           Q(300, 'Угадайте мелодию', '«К Элизе» (Бетховен)', { audio: mus.elise }),
           Q(400, 'Угадайте мелодию', '«В пещере горного короля» (Григ)', { audio: mus.king }),
           Q(500, 'Угадайте композитора и произведение', 'Бах, Токката и фуга ре минор', { audio: mus.toccata }),
+        ] },
+        { name: 'Бренды средних веков', questions: [
+          Q(100, 'Какой современный бренд скрывается за этим гербом?', 'Apple', { image: img['medieval-apple'] }),
+          Q(200, 'Какой современный бренд скрывается за этим гербом?', 'McDonald’s', { image: img['medieval-mcdonalds'] }),
+          Q(300, 'Какой современный бренд скрывается за этим гербом?', 'Mercedes-Benz (звезда — «земля, море, воздух»)', { image: img['medieval-mercedes'] }),
+          Q(400, 'Какой современный бренд скрывается за этим гербом?', 'Audi (четыре кольца — союз четырёх компаний)', { image: img['medieval-audi'] }),
+          Q(500, 'Какой современный бренд скрывается за этим гербом?', 'Shell', { image: img['medieval-shell'] }),
         ] },
         { name: 'Видео-задачки', questions: [
           Q(100, 'Что за вид спорта?', 'Баскетбол', { video: vid.basket }),

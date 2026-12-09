@@ -145,6 +145,41 @@
           ]
         },
         {
+          "name": "Бренды средних веков",
+          "questions": [
+            {
+              "value": 100,
+              "text": "Какой современный бренд скрывается за этим гербом?",
+              "answer": "Apple",
+              "image": "/media/party-media/medieval-apple.png"
+            },
+            {
+              "value": 200,
+              "text": "Какой современный бренд скрывается за этим гербом?",
+              "answer": "McDonald’s",
+              "image": "/media/party-media/medieval-mcdonalds.png"
+            },
+            {
+              "value": 300,
+              "text": "Какой современный бренд скрывается за этим гербом?",
+              "answer": "Mercedes-Benz (звезда — «земля, море, воздух»)",
+              "image": "/media/party-media/medieval-mercedes.png"
+            },
+            {
+              "value": 400,
+              "text": "Какой современный бренд скрывается за этим гербом?",
+              "answer": "Audi (четыре кольца — союз четырёх компаний)",
+              "image": "/media/party-media/medieval-audi.png"
+            },
+            {
+              "value": 500,
+              "text": "Какой современный бренд скрывается за этим гербом?",
+              "answer": "Shell",
+              "image": "/media/party-media/medieval-shell.png"
+            }
+          ]
+        },
+        {
           "name": "Видео-задачки",
           "questions": [
             {

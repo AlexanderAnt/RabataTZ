@@ -143,7 +143,7 @@ function validatePack(p) {
         q.value = Number(q.value) || (qi + 1) * 100 * (ri + 1);
         q.text = String(q.text || '');
         q.answer = String(q.answer || '');
-        ['image', 'audio', 'video'].forEach(k => { if (q[k]) q[k] = String(q[k]); else delete q[k]; });
+        ['image', 'audio', 'video', 'answerImage'].forEach(k => { if (q[k]) q[k] = String(q[k]); else delete q[k]; });
       });
     });
   });
@@ -407,6 +407,7 @@ function publicView(role) {
       answeringId: cur.answeringId, lastWrongId: cur.lastWrongId, locked: cur.locked,
       result: cur.result, winnerId: cur.winnerId,
       answer: (game.phase === 'answer' || role === 'host') ? Q.answer : null,
+      answerImage: (game.phase === 'answer' || role === 'host') ? (Q.answerImage || null) : null,
     };
   }
   const v = {

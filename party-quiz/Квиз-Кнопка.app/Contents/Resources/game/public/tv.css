@@ -111,3 +111,5 @@ body.preview #conn { display: none !important; }
 
 #mediahint { position: absolute; left: 50%; top: 2vh; -webkit-transform: translateX(-50%); transform: translateX(-50%); background: #ffd740; color: #111;
   font-size: 2.6vh; font-weight: 800; padding: 1vh 2vw; border-radius: 1.2vh; z-index: 4; cursor: pointer; }
+
+.ansimg { display: block; margin: 1.5vh auto 0; max-height: 50vh; -webkit-animation: pop .4s ease-out; animation: pop .4s ease-out; }

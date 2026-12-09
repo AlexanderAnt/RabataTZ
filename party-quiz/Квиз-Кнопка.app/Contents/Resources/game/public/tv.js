@@ -208,7 +208,7 @@
     else res = '<div class="result">Никто не ответил</div>';
     return '<div class="q"><div class="qhead">' + esc(c.category) + '<span>' + c.value + '</span></div>' +
       '<div class="qbody"><div class="ans-q">' + esc(c.text) + '</div>' +
-      '<div class="ans-label">Ответ</div><div class="ans">' + esc(c.answer) + '</div>' + res + '</div></div>';
+      '<div class="ans-label">Ответ</div>' + (c.answerImage ? '<img class="qimg ansimg" src="' + esc(c.answerImage) + '">' : '') + '<div class="ans">' + esc(c.answer) + '</div>' + res + '</div></div>';
   }
 
   function sorted() {

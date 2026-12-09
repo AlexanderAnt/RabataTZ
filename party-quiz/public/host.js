@@ -35,6 +35,7 @@
     if (es) es.close();
     es = new EventSource('/api/events?role=host&pin=' + encodeURIComponent(pin));
     es.addEventListener('state', (e) => { S = JSON.parse(e.data); render(); });
+    es.addEventListener('bye', () => { es.close(); document.body.innerHTML = '<div style="text-align:center;margin-top:30vh;font-size:22px">Игра выключена.<br><br>Чтобы начать снова — откройте приложение «Квиз-Кнопка».<br>Это окно можно закрыть.</div>'; });
     es.onerror = () => {
       fetch('/api/host', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin, action: 'login' }) })
         .then((r) => { if (r.status === 403) { es.close(); showLogin(); } }).catch(() => {});
@@ -226,7 +227,7 @@
 
   // На том же компьютере, где сервер, PIN не спрашиваем
   fetch('/api/host', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin, action: 'login' }) })
-    .then((r) => (r.ok ? r.json().then((d) => { isLocal = !!d.local; $('keychain').classList.toggle('hidden', !isLocal || !/Mac/.test(navigator.platform)); start(); }) : showLogin()))
+    .then((r) => (r.ok ? r.json().then((d) => { isLocal = !!d.local; $('keychain').classList.toggle('hidden', !isLocal || !/Mac/.test(navigator.platform)); $('shutdown').classList.toggle('hidden', !isLocal); start(); }) : showLogin()))
     .catch(showLogin);
 
   // ------------------------------------------------------------ ноутбук: превью табло, окно ТВ, клавиши
@@ -236,6 +237,10 @@
   fitPreview();
   $('openTv').addEventListener('click', () => window.open('/tv', 'kk_tv', 'popup,width=1280,height=760'));
 
+  $('shutdown').addEventListener('click', async () => {
+    if (!confirm('Выключить игру? Телефоны гостей отключатся. Счёт сохранится до следующего запуска.')) return;
+    await act('shutdown');
+  });
   $('keychain').addEventListener('click', async () => {
     const ssid = $('s_wifiSsid').value.trim();
     toast('Подтвердите доступ в окне macOS…');

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1033">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Кнопка">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<link rel="icon" href="/static/icon-192.png">
+<title>Квиз-Кнопка</title>
+<link rel="stylesheet" href="/static/player.css">
+</head>
+<body>
+<div id="join" class="page hidden">
+  <h1>Квиз-Кнопка</h1>
+  <form id="joinForm">
+    <input id="nameInput" maxlength="20" placeholder="Ваше имя" autocomplete="nickname" autocapitalize="words" required>
+    <button type="submit">Играть</button>
+  </form>
+  <div id="joinErr" class="err"></div>
+  <div class="tip" id="installTip"></div>
+</div>
+
+<div id="game" class="page hidden">
+  <div class="top">
+    <div class="me"><span id="meDot"></span><span id="meName"></span></div>
+    <div class="score" id="meScore">0</div>
+  </div>
+  <div class="info" id="info"></div>
+  <div class="btnwrap"><button id="buzz" class="buzz"><span id="buzzLabel">ЖМИ</span></button></div>
+  <div class="hint" id="hint"></div>
+  <div class="bottom"><a href="#" id="rename">Сменить имя</a><span id="net"></span></div>
+</div>
+<script src="/static/player.js"></script>
+</body>
+</html>

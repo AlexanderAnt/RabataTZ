@@ -22,15 +22,22 @@ const siq = require('./lib/siq.js');
 
 qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
 
-const PORT = Number(process.env.PORT) || 8080;
+let PORT = Number(process.env.PORT) || 8080;
 const ROOT = __dirname;
 const PUB = path.join(ROOT, 'public');
-const PACKS = path.join(ROOT, 'packs');
-const DATA = path.join(ROOT, 'data');
+const PACKS = path.join(ROOT, 'packs');                 // встроенные паки
+// KK_DATA задаёт приложение для macOS: настройки, счёт и загруженные паки живут в папке пользователя
+const DATA = process.env.KK_DATA || path.join(ROOT, 'data');
+const USER_PACKS = process.env.KK_DATA ? path.join(DATA, 'packs') : PACKS;
 const SETTINGS_FILE = path.join(DATA, 'settings.json');
 const STATE_FILE = path.join(DATA, 'state.json');
 
 fs.mkdirSync(DATA, { recursive: true });
+fs.mkdirSync(USER_PACKS, { recursive: true });
+function packPath(file) {
+  const u = path.join(USER_PACKS, file);
+  return fs.existsSync(u) ? u : path.join(PACKS, file);
+}
 
 // ---------------------------------------------------------------- utils
 function readJson(file, fallback) {
@@ -144,23 +151,25 @@ function validatePack(p) {
 }
 function loadPackFile(file) {
   const safe = path.basename(file);
-  const p = validatePack(JSON.parse(fs.readFileSync(path.join(PACKS, safe), 'utf8')));
+  const p = validatePack(JSON.parse(fs.readFileSync(packPath(safe), 'utf8')));
   pack = p;
   settings.packFile = safe;
   writeJson(SETTINGS_FILE, settings);
 }
 function listPacks() {
   try {
-    return fs.readdirSync(PACKS).filter(f => f.endsWith('.json')).map(f => {
+    const files = new Set();
+    [PACKS, USER_PACKS].forEach(d => { try { fs.readdirSync(d).filter(f => f.endsWith('.json')).forEach(f => files.add(f)); } catch (e) { /* */ } });
+    return [...files].sort().map(f => {
       let title = f;
-      try { title = JSON.parse(fs.readFileSync(path.join(PACKS, f), 'utf8')).title || f; } catch (e) { /* */ }
+      try { title = JSON.parse(fs.readFileSync(packPath(f), 'utf8')).title || f; } catch (e) { /* */ }
       return { file: f, title };
     });
   } catch (e) { return []; }
 }
 // Однократно: у тех, кто ещё не выбирал пак сам, включаем новый пак с медиа
 let packMigrated = false;
-if (!settings.packChosen && settings.packFile === 'sample.json' && fs.existsSync(path.join(PACKS, 'party-media.json'))) {
+if (!settings.packChosen && settings.packFile === 'sample.json' && fs.existsSync(packPath('party-media.json'))) {
   settings.packFile = 'party-media.json';
   packMigrated = true;
 }
@@ -370,7 +379,7 @@ function hostAction(a, body) {
       if (body.pack) {
         const p = validatePack(body.pack);
         const name = (String(body.name || p.title).replace(/[^\wА-Яа-яЁё.-]+/g, '_').replace(/\.json$/i, '') || 'pack') + '.json';
-        fs.writeFileSync(path.join(PACKS, name), JSON.stringify(p, null, 2));
+        fs.writeFileSync(path.join(USER_PACKS, name), JSON.stringify(p, null, 2));
         loadPackFile(name);
       } else loadPackFile(body.file);
       clearTimer(); history = [];
@@ -520,7 +529,11 @@ const server = http.createServer(async (req, res) => {
     if (p === '/host') return sendFile(res, path.join(PUB, 'host.html'));
     if (p === '/manifest.webmanifest') return sendFile(res, path.join(PUB, 'manifest.webmanifest'));
     if (p.startsWith('/static/')) { const f = safeJoin(PUB, p.slice(8)); return f ? sendFile(res, f) : json(res, 404, {}); }
-    if (p.startsWith('/media/')) { const f = safeJoin(path.join(PACKS, 'media'), p.slice(7)); return f ? sendFile(res, f, req) : json(res, 404, {}); }
+    if (p.startsWith('/media/')) {
+      const u = safeJoin(path.join(USER_PACKS, 'media'), p.slice(7)), b = safeJoin(path.join(PACKS, 'media'), p.slice(7));
+      const f = u && fs.existsSync(u) ? u : b;
+      return f ? sendFile(res, f, req) : json(res, 404, {});
+    }
 
     if (p === '/qr.svg') {
       const text = u.searchParams.get('d') || '';
@@ -563,11 +576,11 @@ const server = http.createServer(async (req, res) => {
       const buf = await readRaw(req, 500e6);
       const base = String(u.searchParams.get('name') || 'pack').replace(/\.siq$/i, '');
       const slug = base.replace(/[^\wА-Яа-яЁё.-]+/g, '_').slice(0, 60) || 'pack';
-      const mediaDir = path.join(PACKS, 'media', slug);
+      const mediaDir = path.join(USER_PACKS, 'media', slug);
       fs.rmSync(mediaDir, { recursive: true, force: true });
       const r = siq.convert(buf, { mediaDir, mediaUrl: '/media/' + encodeURIComponent(slug) + '/' });
       validatePack(r.pack);
-      fs.writeFileSync(path.join(PACKS, slug + '.json'), JSON.stringify(r.pack, null, 2));
+      fs.writeFileSync(path.join(USER_PACKS, slug + '.json'), JSON.stringify(r.pack, null, 2));
       hostAction('pack', { file: slug + '.json' });
       broadcast();
       console.log('  Импортирован пак «' + r.pack.title + '»: ' + r.info.rounds + ' раунд(ов), ' + r.info.questions + ' вопросов');
@@ -600,6 +613,14 @@ const server = http.createServer(async (req, res) => {
       const local = isLocal(req);
       if (!local && String(body.pin) !== settings.pin) return json(res, 403, { error: 'Неверный PIN' });
       if (body.action === 'login') return json(res, 200, { ok: true, local });
+      if (body.action === 'shutdown') {
+        if (!local) return json(res, 403, { error: 'Выключить можно только с компьютера, где запущена игра' });
+        json(res, 200, { ok: true });
+        emit('bye', {});
+        writeJson(STATE_FILE, game);
+        console.log('  Игра выключена из окна ведущего');
+        return setTimeout(() => process.exit(0), 300);
+      }
       if (body.action === 'keychain') {
         // macOS покажет системное окно с запросом пароля администратора / Touch ID
         if (!local || process.platform !== 'darwin') return json(res, 400, { error: 'Только на Mac, где запущен сервер' });
@@ -621,7 +642,13 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, '0.0.0.0', () => {
+// Если порт занят другой программой — пробуем следующие
+server.on('error', (e) => {
+  if (e.code === 'EADDRINUSE' && !process.env.PORT && PORT < 8090) { PORT++; server.listen(PORT, '0.0.0.0'); }
+  else { console.error('Не удалось запустить сервер:', e.message); process.exit(1); }
+});
+server.listen(PORT, '0.0.0.0');
+server.on('listening', () => {
   const b = baseUrl();
   console.log('\n  🎮  Квиз-Кнопка запущена\n');
   console.log('  Ведущий:    http://localhost:' + PORT + '/host   (на этом компьютере без PIN)');

@@ -1,0 +1,340 @@
+{
+  "title": "Смотри и слушай",
+  "rounds": [
+    {
+      "name": "Смотри и слушай",
+      "categories": [
+        {
+          "name": "Флаги",
+          "questions": [
+            {
+              "value": 100,
+              "text": "Флаг какой страны?",
+              "answer": "Япония",
+              "image": "/media/party-media/flag-japan.png"
+            },
+            {
+              "value": 200,
+              "text": "Флаг какой страны?",
+              "answer": "Италия",
+              "image": "/media/party-media/flag-italy.png"
+            },
+            {
+              "value": 300,
+              "text": "Флаг какой страны?",
+              "answer": "Швеция",
+              "image": "/media/party-media/flag-sweden.png"
+            },
+            {
+              "value": 400,
+              "text": "Флаг какой страны?",
+              "answer": "Бразилия",
+              "image": "/media/party-media/flag-brazil.png"
+            },
+            {
+              "value": 500,
+              "text": "Флаг какой страны?",
+              "answer": "Греция",
+              "image": "/media/party-media/flag-greece.png"
+            }
+          ]
+        },
+        {
+          "name": "Кино в эмодзи",
+          "questions": [
+            {
+              "value": 100,
+              "text": "Какой мультфильм зашифрован?",
+              "answer": "«Король Лев»",
+              "image": "/media/party-media/emoji-lion.png"
+            },
+            {
+              "value": 200,
+              "text": "Какой фильм зашифрован?",
+              "answer": "«Титаник»",
+              "image": "/media/party-media/emoji-titanic.png"
+            },
+            {
+              "value": 300,
+              "text": "Какой фильм зашифрован?",
+              "answer": "«Гарри Поттер»",
+              "image": "/media/party-media/emoji-potter.png"
+            },
+            {
+              "value": 400,
+              "text": "Какой мультфильм зашифрован?",
+              "answer": "«Рататуй»",
+              "image": "/media/party-media/emoji-rat.png"
+            },
+            {
+              "value": 500,
+              "text": "Какой мультфильм зашифрован?",
+              "answer": "«Вверх»",
+              "image": "/media/party-media/emoji-up.png"
+            }
+          ]
+        },
+        {
+          "name": "Песенки",
+          "questions": [
+            {
+              "value": 100,
+              "text": "Угадайте мелодию",
+              "answer": "«С днём рождения тебя» (Happy Birthday)",
+              "audio": "/media/party-media/birthday.mp3"
+            },
+            {
+              "value": 200,
+              "text": "Угадайте мелодию",
+              "answer": "«Jingle Bells» («Бубенцы»)",
+              "audio": "/media/party-media/jingle.mp3"
+            },
+            {
+              "value": 300,
+              "text": "Угадайте мелодию",
+              "answer": "«Мерцай, мерцай, звёздочка» (Twinkle, Twinkle, Little Star)",
+              "audio": "/media/party-media/twinkle.mp3"
+            },
+            {
+              "value": 400,
+              "text": "Угадайте мелодию",
+              "answer": "Колыбельная Брамса",
+              "audio": "/media/party-media/brahms.mp3"
+            },
+            {
+              "value": 500,
+              "text": "Угадайте мелодию и композитора",
+              "answer": "«Турецкий марш», Моцарт",
+              "audio": "/media/party-media/turca.mp3"
+            }
+          ]
+        },
+        {
+          "name": "Классика",
+          "questions": [
+            {
+              "value": 100,
+              "text": "Угадайте мелодию",
+              "answer": "«Ода к радости» (Бетховен, 9-я симфония)",
+              "audio": "/media/party-media/ode.mp3"
+            },
+            {
+              "value": 200,
+              "text": "Чья это симфония?",
+              "answer": "Бетховен, Симфония № 5",
+              "audio": "/media/party-media/fifth.mp3"
+            },
+            {
+              "value": 300,
+              "text": "Угадайте мелодию",
+              "answer": "«К Элизе» (Бетховен)",
+              "audio": "/media/party-media/elise.mp3"
+            },
+            {
+              "value": 400,
+              "text": "Угадайте мелодию",
+              "answer": "«В пещере горного короля» (Григ)",
+              "audio": "/media/party-media/king.mp3"
+            },
+            {
+              "value": 500,
+              "text": "Угадайте композитора и произведение",
+              "answer": "Бах, Токката и фуга ре минор",
+              "audio": "/media/party-media/toccata.mp3"
+            }
+          ]
+        },
+        {
+          "name": "Видео-задачки",
+          "questions": [
+            {
+              "value": 100,
+              "text": "Что за вид спорта?",
+              "answer": "Баскетбол",
+              "video": "/media/party-media/basket.mp4"
+            },
+            {
+              "value": 200,
+              "text": "Флаг какой страны собирается?",
+              "answer": "Германия",
+              "video": "/media/party-media/germany.mp4"
+            },
+            {
+              "value": 300,
+              "text": "Сколько времени прошло на часах?",
+              "answer": "Полтора часа (с 3:00 до 4:30)",
+              "video": "/media/party-media/clock.mp4"
+            },
+            {
+              "value": 400,
+              "text": "Сколько будет КРАСНЫХ КРУГОВ?",
+              "answer": "Пять",
+              "video": "/media/party-media/count.mp4"
+            },
+            {
+              "value": 500,
+              "text": "Запоминайте шарики! Какого цвета был ЧЕТВЁРТЫЙ?",
+              "answer": "Фиолетовый",
+              "video": "/media/party-media/balloons.mp4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Второй раунд",
+      "categories": [
+        {
+          "name": "История",
+          "questions": [
+            {
+              "value": 200,
+              "text": "В каком году человек впервые полетел в космос?",
+              "answer": "1961"
+            },
+            {
+              "value": 400,
+              "text": "Первый человек, ступивший на Луну",
+              "answer": "Нил Армстронг"
+            },
+            {
+              "value": 600,
+              "text": "В каком городе находится Колизей?",
+              "answer": "Рим"
+            },
+            {
+              "value": 800,
+              "text": "Какая цивилизация построила Мачу-Пикчу?",
+              "answer": "Инки"
+            },
+            {
+              "value": 1000,
+              "text": "В каком году пала Берлинская стена?",
+              "answer": "1989"
+            }
+          ]
+        },
+        {
+          "name": "Животные",
+          "questions": [
+            {
+              "value": 200,
+              "text": "Самое большое животное на Земле",
+              "answer": "Синий кит"
+            },
+            {
+              "value": 400,
+              "text": "Сколько ног у паука?",
+              "answer": "Восемь"
+            },
+            {
+              "value": 600,
+              "text": "Какое животное изображено на логотипе WWF?",
+              "answer": "Большая панда"
+            },
+            {
+              "value": 800,
+              "text": "Самое быстрое наземное животное",
+              "answer": "Гепард"
+            },
+            {
+              "value": 1000,
+              "text": "Сколько сердец у осьминога?",
+              "answer": "Три"
+            }
+          ]
+        },
+        {
+          "name": "Технологии",
+          "questions": [
+            {
+              "value": 200,
+              "text": "Какая компания выпускает iPhone?",
+              "answer": "Apple"
+            },
+            {
+              "value": 400,
+              "text": "Самая распространённая операционная система для смартфонов",
+              "answer": "Android"
+            },
+            {
+              "value": 600,
+              "text": "Как расшифровывается «www»?",
+              "answer": "World Wide Web"
+            },
+            {
+              "value": 800,
+              "text": "Кто основал Microsoft вместе с Полом Алленом?",
+              "answer": "Билл Гейтс"
+            },
+            {
+              "value": 1000,
+              "text": "В каком году отправили первое SMS?",
+              "answer": "1992"
+            }
+          ]
+        },
+        {
+          "name": "Литература",
+          "questions": [
+            {
+              "value": 200,
+              "text": "Кто написал «Евгения Онегина»?",
+              "answer": "Александр Пушкин"
+            },
+            {
+              "value": 400,
+              "text": "Как зовут сыщика с Бейкер-стрит, 221B?",
+              "answer": "Шерлок Холмс"
+            },
+            {
+              "value": 600,
+              "text": "Автор романа «Мастер и Маргарита»",
+              "answer": "Михаил Булгаков"
+            },
+            {
+              "value": 800,
+              "text": "Сколько томов в романе «Война и мир»?",
+              "answer": "Четыре"
+            },
+            {
+              "value": 1000,
+              "text": "Кто написал «Сто лет одиночества»?",
+              "answer": "Габриэль Гарсиа Маркес"
+            }
+          ]
+        },
+        {
+          "name": "Спорт",
+          "questions": [
+            {
+              "value": 200,
+              "text": "Сколько игроков одной команды на футбольном поле?",
+              "answer": "11"
+            },
+            {
+              "value": 400,
+              "text": "Раз в сколько лет проходят летние Олимпийские игры?",
+              "answer": "Раз в 4 года"
+            },
+            {
+              "value": 600,
+              "text": "В какой игре используют шайбу?",
+              "answer": "Хоккей"
+            },
+            {
+              "value": 800,
+              "text": "Какая сборная выиграла чемпионат мира по футболу 2018 года?",
+              "answer": "Франция"
+            },
+            {
+              "value": 1000,
+              "text": "Длина марафонской дистанции",
+              "answer": "42,195 км"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

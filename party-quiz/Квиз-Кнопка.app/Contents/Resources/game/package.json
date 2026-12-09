@@ -1,0 +1,14 @@
+{
+  "name": "kviz-knopka",
+  "version": "1.0.0",
+  "description": "Квиз для вечеринки: кнопки на телефонах, табло на телевизоре LG webOS, пульт ведущего",
+  "main": "server.js",
+  "type": "commonjs",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/siq.js && node test/smoke.js"
+  },
+  "engines": { "node": ">=14" },
+  "license": "MIT"
+}

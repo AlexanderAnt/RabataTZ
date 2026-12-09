@@ -1,0 +1,307 @@
+/* Экран телевизора. Намеренно ES5 + XHR: работает и на старых LG webOS (Chromium 38+). */
+(function () {
+  'use strict';
+  var S = null;               // последнее состояние
+  var deadline = 0, total = 0; // для полоски таймера
+  var lastHtml = '', lastScores = '';
+  var $screen = document.getElementById('screen');
+  var $scores = document.getElementById('scores');
+  var $flash = document.getElementById('flash');
+  var $conn = document.getElementById('conn');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function qr(text) { return '/qr.svg?d=' + encodeURIComponent(text); }
+  function byId(id) {
+    if (!S) return null;
+    for (var i = 0; i < S.players.length; i++) if (S.players[i].id === id) return S.players[i];
+    return null;
+  }
+  function name(id) { var p = byId(id); return p ? p.name : '—'; }
+
+  // ------------------------------------------------------------ звук
+  var PREVIEW = /[?&]preview=1/.test(location.search);   // мини-копия табло на экране ведущего
+  var WEBOS = /Web0S|webOS/i.test(navigator.userAgent);
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var ctx = null;
+  function tone(freq, dur, type, when, vol) {
+    if (PREVIEW) return;
+    try {
+      if (!ctx) ctx = new AC();
+      var t = ctx.currentTime + (when || 0);
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.3, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + dur + 0.05);
+    } catch (e) { /* без звука */ }
+  }
+  var sounds = {
+    buzz: function () { tone(880, 0.12, 'square', 0, 0.25); tone(1320, 0.25, 'square', 0.1, 0.25); },
+    correct: function () { tone(523, 0.15, 'triangle'); tone(659, 0.15, 'triangle', 0.12); tone(784, 0.35, 'triangle', 0.24); },
+    wrong: function () { tone(180, 0.5, 'sawtooth', 0, 0.25); },
+    timeout: function () { tone(440, 0.2, 'sine'); tone(330, 0.4, 'sine', 0.2); },
+    ping: function () { tone(1000, 0.08, 'sine', 0, 0.15); },
+    open: function () { tone(660, 0.1, 'sine', 0, 0.15); tone(990, 0.15, 'sine', 0.08, 0.15); }
+  };
+  function flash(color) {
+    $flash.style.background = color;
+    $flash.className = 'on';
+    setTimeout(function () { $flash.className = ''; }, 60);
+  }
+
+  // ------------------------------------------------------------ экраны
+  function renderLobby() {
+    var j = S.join, wifi;
+    if (j.wifi) {
+      wifi = '<div class="qrcard"><div class="step">1. Wi-Fi</div><img src="' + qr(j.wifi) + '">' +
+        '<div class="cap"><b>' + esc(j.ssid) + '</b>' + (j.pass ? '<small>пароль: ' + esc(j.pass) + '</small>' : '') + '</div></div>' +
+        '<div class="arrow">&#10140;</div>';
+    } else {
+      wifi = '<div class="qrcard nowifi"><div class="step">1. Wi-Fi</div><div class="cap">Подключитесь к той же сети Wi-Fi, что и телевизор.<br><br>' +
+        'Ведущий может указать сеть в настройках — тогда здесь появится QR-код.</div></div><div class="arrow">&#10140;</div>';
+    }
+    var n = S.players.length;
+    return '<div class="lobby">' +
+      '<div class="title">' + esc(S.title) + '</div>' +
+      '<div class="subtitle">Сканируйте камерой телефона — кнопка откроется в браузере</div>' +
+      '<div class="qrs">' + wifi +
+      '<div class="qrcard"><div class="step">2. Игра</div><img src="' + qr(j.url) + '">' +
+      '<div class="cap"><b>' + esc(j.url) + '</b><small>Android и iPhone</small></div></div>' +
+      '</div>' +
+      '<div class="waiting">' + (n ? 'Игроков: <b>' + n + '</b> · нажмите кнопку на телефоне, чтобы проверить' : 'Ждём игроков…') + '</div>' +
+      '</div>';
+  }
+
+  function renderBoard() {
+    var b = S.board, rows = 0, i, k, h;
+    for (i = 0; i < b.length; i++) rows = Math.max(rows, b[i].q.length);
+    h = '<div class="roundname">' + esc(S.roundName) + (S.roundDone ? ' — завершён' : '') + '</div><table class="board">';
+    h += '<tr style="height:16%">';
+    for (i = 0; i < b.length; i++) h += '<td class="cat">' + esc(b[i].name) + '</td>';
+    h += '</tr>';
+    for (k = 0; k < rows; k++) {
+      h += '<tr>';
+      for (i = 0; i < b.length; i++) {
+        var q = b[i].q[k];
+        h += q ? '<td class="' + (q.used ? 'used' : '') + '">' + q.value + '</td>' : '<td class="used"></td>';
+      }
+      h += '</tr>';
+    }
+    h += '</table>';
+    if (S.chooserId && !S.roundDone) h += '<div class="chooserline">Выбирает: <b>' + esc(name(S.chooserId)) + '</b></div>';
+    return h;
+  }
+
+  function renderQuestion() {
+    var c = S.current, st = '', h;
+    var long = c.text.length > 140 ? ' long' : '';
+    if (!c.text && (c.image || c.video)) long = ' none';
+    if (c.state === 'reading') {
+      st = '<div class="status-text wait">ВНИМАНИЕ…</div><div class="bar wait"><i id="barfill"></i></div>';
+    } else if (c.state === 'armed') {
+      st = '<div class="status-text go">ЖМИТЕ КНОПКУ!</div><div class="bar"><i id="barfill"></i></div>';
+      if (c.lastWrongId) st += '<div class="wrongline">' + esc(name(c.lastWrongId)) + ' — неверно</div>';
+    } else if (c.state === 'answering') {
+      var p = byId(c.answeringId);
+      st = '<div class="answerer" style="background:' + (p ? p.color : '#ffd740') + '">' + esc(p ? p.name : '?') + '</div>';
+    }
+    h = '<div class="q"><div class="qhead">' + esc(c.category) + '<span>' + c.value + '</span></div>' +
+      '<div class="qbody">' + (c.image || c.audio || c.video ? '<div id="qmedia"></div>' : '') +
+      '<div class="qtext' + long + '">' + esc(c.text) + '</div></div>' +
+      '<div class="qstatus">' + st + '</div></div>';
+    return h;
+  }
+
+  // Медиа вопроса создаём один раз на вопрос и переносим между перерисовками,
+  // чтобы музыка/видео не начинались заново при каждом обновлении состояния.
+  var mediaKey = null, mediaEl = null;
+  function placeMedia() {
+    var c = S.current, slot = document.getElementById('qmedia');
+    var key = c && S.phase === 'question' ? S.round + '-' + c.c + '-' + c.q : null;
+    if (key !== mediaKey) {
+      if (mediaEl) { try { var v = mediaEl.querySelectorAll('audio,video'); for (var i = 0; i < v.length; i++) v[i].pause(); } catch (e) { /* */ } }
+      mediaEl = null; mediaKey = key;
+      if (key && (c.image || c.audio || c.video)) {
+        mediaEl = document.createElement('div');
+        mediaEl.className = 'qmedia';
+        var h = '';
+        if (c.image) h += '<img class="qimg" src="' + esc(c.image) + '">';
+        if (c.video) h += '<video class="qimg" src="' + esc(c.video) + '" autoplay playsinline' + (PREVIEW ? ' muted' : '') + '></video>';
+        if (c.audio) h += '<div class="qaudio">&#9835;</div><audio src="' + esc(c.audio) + '" autoplay' + (PREVIEW ? ' muted' : '') + '></audio>';
+        mediaEl.innerHTML = h;
+      }
+    }
+    if (slot && mediaEl && mediaEl.parentNode !== slot) slot.appendChild(mediaEl);
+    // кнопку нажали — музыку приглушаем, чтобы было слышно ответ
+    if (mediaEl && c) {
+      var a = mediaEl.querySelectorAll('audio,video');
+      for (var k = 0; k < a.length; k++) {
+        if (c.state === 'answering') a[k].pause();
+        else if (c.state === 'armed' && a[k].paused && !a[k].ended && a[k].currentTime > 0) { try { a[k].play(); } catch (e) { /* */ } }
+      }
+    }
+  }
+
+  function renderAnswer() {
+    var c = S.current, res = '';
+    if (c.result === 'correct') {
+      var p = byId(c.winnerId);
+      res = '<div class="result" style="color:' + (p ? p.color : '#fff') + '">' + esc(p ? p.name : '') + ' +' + c.value + '</div>';
+    } else if (c.result === 'timeout') res = '<div class="result">Время вышло</div>';
+    else res = '<div class="result">Никто не ответил</div>';
+    return '<div class="q"><div class="qhead">' + esc(c.category) + '<span>' + c.value + '</span></div>' +
+      '<div class="qbody"><div class="ans-q">' + esc(c.text) + '</div>' +
+      '<div class="ans-label">Ответ</div><div class="ans">' + esc(c.answer) + '</div>' + res + '</div></div>';
+  }
+
+  function sorted() {
+    return S.players.slice().sort(function (a, b) { return b.score - a.score; });
+  }
+
+  function renderResults() {
+    var s = sorted(), h = '<div class="results"><div class="title">Итоги</div><div class="podium">';
+    var order = [1, 0, 2], heights = ['34vh', '24vh', '16vh'], medals = ['#ffd740', '#cfd8dc', '#ffab40'];
+    for (var i = 0; i < 3; i++) {
+      var idx = order[i], p = s[idx];
+      if (!p) continue;
+      h += '<div class="pod"><div class="nm" style="color:' + p.color + '">' + esc(p.name) + '</div>' +
+        '<div class="sc">' + p.score + '</div><div class="blk" style="height:' + heights[idx] + ';background:' + medals[idx] + '">' + (idx + 1) + '</div></div>';
+    }
+    h += '</div>';
+    if (s.length > 3) {
+      var rest = [];
+      for (var k = 3; k < s.length; k++) rest.push((k + 1) + '. ' + esc(s[k].name) + ' — ' + s[k].score);
+      h += '<div class="rest">' + rest.join(' &nbsp;·&nbsp; ') + '</div>';
+    }
+    return h + '</div>';
+  }
+
+  function renderScores() {
+    var list = S.phase === 'lobby' ? S.players : S.players, h = '', c = S.current;
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i], cls = 'pl';
+      if (!p.online) cls += ' off';
+      if (S.chooserId === p.id && S.phase === 'board') cls += ' chooser';
+      if (c && S.phase === 'question') {
+        if (c.answeringId === p.id) cls += ' answering';
+        else if (c.locked.indexOf(p.id) >= 0) cls += ' locked';
+      }
+      h += '<div class="' + cls + '" id="pl-' + p.id + '" style="border-left-color:' + p.color + '">' + esc(p.name) +
+        (S.phase === 'lobby' ? '' : '<b class="' + (p.score < 0 ? 'neg' : '') + '">' + p.score + '</b>') + '</div>';
+    }
+    var n = list.length;
+    $scores.className = (S.phase === 'results' ? 'hidden' : '') + (n > 24 ? ' tiny' : n > 10 ? ' small' : '');
+    if (h !== lastScores) { $scores.innerHTML = h; lastScores = h; }
+  }
+
+  function render() {
+    var h;
+    switch (S.phase) {
+      case 'lobby': h = renderLobby(); break;
+      case 'board': h = renderBoard(); break;
+      case 'question': h = S.current ? renderQuestion() : renderBoard(); break;
+      case 'answer': h = S.current ? renderAnswer() : renderBoard(); break;
+      case 'results': h = renderResults(); break;
+      default: h = '';
+    }
+    $screen.style.bottom = S.phase === 'results' ? '0' : '';
+    if (h !== lastHtml) { $screen.innerHTML = h; lastHtml = h; }
+    placeMedia();
+    renderScores();
+    // таймер
+    var c = S.current;
+    if (S.phase === 'question' && c && (c.state === 'reading' || c.state === 'armed') && c.leftMs > 0) {
+      deadline = Date.now() + c.leftMs;
+      total = Math.max(c.totalMs || 0, c.leftMs);
+    } else deadline = 0;
+  }
+
+  function tick() {
+    var el = document.getElementById('barfill');
+    if (el && deadline) {
+      var left = Math.max(0, deadline - Date.now());
+      el.style.width = (total ? (left / total) * 100 : 0) + '%';
+    }
+    (window.requestAnimationFrame || function (f) { setTimeout(f, 50); })(tick);
+  }
+  tick();
+
+  // ------------------------------------------------------------ связь
+  var prevPhase = null, prevState = null;
+  function onState(data) {
+    var st = data.current ? data.current.state : null;
+    if (prevPhase !== 'question' && data.phase === 'question') sounds.open();
+    if (prevState !== 'armed' && st === 'armed' && data.phase === 'question') tone(1200, 0.08, 'sine', 0, 0.2);
+    prevPhase = data.phase; prevState = st;
+    S = data;
+    render();
+  }
+
+  function connect() {
+    var es = new EventSource('/api/events?role=tv');
+    es.addEventListener('state', function (e) { $conn.className = 'hidden'; onState(JSON.parse(e.data)); });
+    es.addEventListener('sound', function (e) {
+      var d = JSON.parse(e.data);
+      if (sounds[d.type]) sounds[d.type]();
+      if (d.type === 'buzz') { var p = byId(d.id); flash(p ? p.color : '#fff'); }
+      if (d.type === 'correct') flash('#69f0ae');
+      if (d.type === 'wrong') flash('#ff1744');
+    });
+    es.addEventListener('bye', function () {
+      es.close();
+      $screen.innerHTML = '<div class="lobby"><div class="title" style="margin-top:30vh">Спасибо за игру!</div></div>';
+      lastHtml = ''; $scores.className = 'hidden';
+    });
+    es.addEventListener('ping', function (e) {
+      var d = JSON.parse(e.data), el = document.getElementById('pl-' + d.id);
+      sounds.ping();
+      if (el) {
+        el.className += ' ping';
+        setTimeout(function () { el.className = el.className.replace(/\s*ping/g, ''); }, 400);
+      }
+    });
+    es.onerror = function () { $conn.className = ''; };
+  }
+  connect();
+
+  // ------------------------------------------------------------ звук и полный экран
+  // Браузер на компьютере не даёт играть звук без клика по странице — просим кликнуть один раз.
+  function unlockAudio() {
+    try { if (!ctx) ctx = new AC(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) { /* */ }
+  }
+  function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function toggleFull() {
+    var d = document.documentElement;
+    try {
+      if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else (d.requestFullscreen || d.webkitRequestFullscreen).call(d);
+    } catch (e) { /* */ }
+  }
+  var $start = document.getElementById('start');
+  if (PREVIEW) {
+    document.body.className += ' preview';
+  } else if (!WEBOS && $start) {
+    $start.className = '';
+    $start.onclick = function () { unlockAudio(); toggleFull(); sounds.open(); $start.className = 'hidden'; };
+  }
+
+  document.addEventListener('keydown', function (e) {
+    // На webOS «Назад» не должен закрывать приложение случайно
+    if (e.keyCode === 461 || e.keyCode === 8) { e.preventDefault(); }
+    if (e.keyCode === 70) toggleFull(); // F
+    unlockAudio();
+    if ($start && !PREVIEW) $start.className = 'hidden';
+  });
+  document.addEventListener('click', unlockAudio);
+  // Курсор прячем, если мышь не двигается
+  var curT = null;
+  document.addEventListener('mousemove', function () {
+    document.body.style.cursor = 'default';
+    clearTimeout(curT); curT = setTimeout(function () { document.body.style.cursor = 'none'; }, 1500);
+  });
+})();

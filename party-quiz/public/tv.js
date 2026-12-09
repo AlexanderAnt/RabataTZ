@@ -252,6 +252,11 @@
       if (d.type === 'correct') flash('#69f0ae');
       if (d.type === 'wrong') flash('#ff1744');
     });
+    es.addEventListener('bye', function () {
+      es.close();
+      $screen.innerHTML = '<div class="lobby"><div class="title" style="margin-top:30vh">Спасибо за игру!</div></div>';
+      lastHtml = ''; $scores.className = 'hidden';
+    });
     es.addEventListener('ping', function (e) {
       var d = JSON.parse(e.data), el = document.getElementById('pl-' + d.id);
       sounds.ping();

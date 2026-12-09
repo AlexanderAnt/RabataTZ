@@ -117,33 +117,85 @@
     return h;
   }
 
-  // Медиа вопроса создаём один раз на вопрос и переносим между перерисовками,
-  // чтобы музыка/видео не начинались заново при каждом обновлении состояния.
-  var mediaKey = null, mediaEl = null;
+  // Медиа вопроса. Проигрыватели постоянные (по одному на звук и видео): первый клик по табло
+  // их «разблокирует», и дальше браузер (в т.ч. Safari) разрешает им играть без новых кликов.
+  // Между перерисовками экрана переносим тот же блок, чтобы музыка/видео не начинались заново.
+  var SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+  var audioEl = document.createElement('audio');
+  var videoEl = document.createElement('video');
+  videoEl.className = 'qimg';
+  videoEl.setAttribute('playsinline', ''); videoEl.setAttribute('webkit-playsinline', '');
+  audioEl.preload = videoEl.preload = 'auto';
+  var mediaKey = null, mediaEl = null, blocked = false;
+  var $hint = document.createElement('div');
+  $hint.id = 'mediahint'; $hint.className = 'hidden';
+  $hint.innerHTML = '&#128264; Кликните по табло, чтобы запустить звук и видео';
+  document.getElementById('app').appendChild($hint);
+
+  function setBlocked(b) { blocked = b; $hint.className = b && !PREVIEW ? '' : 'hidden'; }
+  function tryPlay(el, allowMute) {
+    var p;
+    try { p = el.play(); } catch (e) { p = null; }
+    if (p && p.then) {
+      p.then(function () { if (el === audioEl || !el.muted) setBlocked(false); }, function () {
+        if (allowMute && !el.muted) { el.muted = true; tryPlay(el, false); setBlocked(true); } // видео покажем хотя бы без звука
+        else setBlocked(true);
+      });
+    }
+  }
+  function stopMedia() {
+    try { audioEl.pause(); } catch (e) { /* */ }
+    try { videoEl.pause(); } catch (e) { /* */ }
+    setBlocked(false);
+  }
+  function startMedia(c) {
+    if (c.audio) { audioEl.muted = PREVIEW; audioEl.src = c.audio; audioEl.currentTime = 0; tryPlay(audioEl, false); }
+    if (c.video) { videoEl.muted = PREVIEW; videoEl.src = c.video; tryPlay(videoEl, true); }
+  }
+  // вызывается на первом клике/клавише: «разблокировать» проигрыватели и продолжить то, что не запустилось
+  function unlockMedia() {
+    if (mediaKey && blocked) {
+      var c = S && S.current;
+      if (c && c.audio) { audioEl.muted = false; tryPlay(audioEl, false); }
+      if (c && c.video) { videoEl.muted = false; tryPlay(videoEl, true); }
+      return;
+    }
+    if (!audioEl.src || audioEl.src === SILENT) {
+      audioEl.src = SILENT;
+      var p; try { p = audioEl.play(); } catch (e) { /* */ }
+      if (p && p.catch) p.catch(function () {});
+    }
+  }
+  function replayMedia() {
+    if (!mediaKey) return;
+    var c = S.current;
+    if (c.audio) { audioEl.currentTime = 0; tryPlay(audioEl, false); }
+    if (c.video) { videoEl.currentTime = 0; tryPlay(videoEl, true); }
+  }
+
   function placeMedia() {
     var c = S.current, slot = document.getElementById('qmedia');
     var key = c && S.phase === 'question' ? S.round + '-' + c.c + '-' + c.q : null;
     if (key !== mediaKey) {
-      if (mediaEl) { try { var v = mediaEl.querySelectorAll('audio,video'); for (var i = 0; i < v.length; i++) v[i].pause(); } catch (e) { /* */ } }
+      stopMedia();
       mediaEl = null; mediaKey = key;
       if (key && (c.image || c.audio || c.video)) {
         mediaEl = document.createElement('div');
         mediaEl.className = 'qmedia';
-        var h = '';
-        if (c.image) h += '<img class="qimg" src="' + esc(c.image) + '">';
-        if (c.video) h += '<video class="qimg" src="' + esc(c.video) + '" autoplay playsinline' + (PREVIEW ? ' muted' : '') + '></video>';
-        if (c.audio) h += '<div class="qaudio">&#9835;</div><audio src="' + esc(c.audio) + '" autoplay' + (PREVIEW ? ' muted' : '') + '></audio>';
-        mediaEl.innerHTML = h;
+        if (c.image) { var img = document.createElement('img'); img.className = 'qimg'; img.src = c.image; mediaEl.appendChild(img); }
+        if (c.video) mediaEl.appendChild(videoEl);
+        if (c.audio) { var note = document.createElement('div'); note.className = 'qaudio'; note.innerHTML = '&#9835;'; mediaEl.appendChild(note); }
+        startMedia(c);
       }
     }
     if (slot && mediaEl && mediaEl.parentNode !== slot) slot.appendChild(mediaEl);
-    // кнопку нажали — музыку приглушаем, чтобы было слышно ответ
+    // кнопку нажали — пауза, чтобы было слышно ответ; после неверного ответа — продолжаем
     if (mediaEl && c) {
-      var a = mediaEl.querySelectorAll('audio,video');
-      for (var k = 0; k < a.length; k++) {
-        if (c.state === 'answering') a[k].pause();
-        else if (c.state === 'armed' && a[k].paused && !a[k].ended && a[k].currentTime > 0) { try { a[k].play(); } catch (e) { /* */ } }
-      }
+      [audioEl, videoEl].forEach(function (el) {
+        if (!el.src || el.src === SILENT) return;
+        if (c.state === 'answering') el.pause();
+        else if (c.state === 'armed' && el.paused && !el.ended && el.currentTime > 0) tryPlay(el, el === videoEl);
+      });
     }
   }
 
@@ -252,6 +304,10 @@
       if (d.type === 'correct') flash('#69f0ae');
       if (d.type === 'wrong') flash('#ff1744');
     });
+    es.addEventListener('media', function (e) {
+      var d = JSON.parse(e.data);
+      if (d.cmd === 'replay') replayMedia();
+    });
     es.addEventListener('bye', function () {
       es.close();
       $screen.innerHTML = '<div class="lobby"><div class="title" style="margin-top:30vh">Спасибо за игру!</div></div>';
@@ -273,6 +329,7 @@
   // Браузер на компьютере не даёт играть звук без клика по странице — просим кликнуть один раз.
   function unlockAudio() {
     try { if (!ctx) ctx = new AC(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) { /* */ }
+    if (!PREVIEW) unlockMedia();
   }
   function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
   function toggleFull() {

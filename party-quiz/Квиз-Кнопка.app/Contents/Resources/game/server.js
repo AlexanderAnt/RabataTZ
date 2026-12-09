@@ -339,6 +339,7 @@ function hostAction(a, body) {
       else if (game.current && game.current.state === 'answering') resume();
       break;
     case 'judge': judge(!!body.correct); break;
+    case 'replay': emit('media', { cmd: 'replay' }); return;
     case 'reveal': if (game.current) { snapshot(); reveal('nobody'); } break;
     case 'board': clearTimer(); snapshot(); game.phase = 'board'; game.current = null; break;
     case 'round':

@@ -515,6 +515,13 @@
               "answer": "Катушку спиннинга",
               "image": "/media/party-media/addreal-reel-q.jpg",
               "answerImage": "/media/party-media/addreal-reel-a.jpg"
+            },
+            {
+              "value": 800,
+              "text": "Что добавили на картинку?",
+              "answer": "Дрель (небоскрёб — это сверло)",
+              "image": "/media/party-media/addreal-drill-q.jpg",
+              "answerImage": "/media/party-media/addreal-drill-a.jpg"
             }
           ]
         }

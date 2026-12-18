@@ -6,14 +6,22 @@ from PIL import Image
 
 D = os.path.dirname(os.path.abspath(__file__))
 
+def purple(p):
+    r, g, b = p
+    return b > 140 and g < 120 and 50 < r < 170 and b - g > 60
+
 def trim(im):
+    """срезаем только фиолетовую рамку: идём от каждого края внутрь, пока линия в основном фиолетовая"""
     w, h = im.size
     px = im.load()
-    bg = px[1, h // 2]
-    far = lambda p: sum(abs(a - b) for a, b in zip(p, bg)) > 90
-    rows = [y for y in range(h) if sum(far(px[x, y]) for x in range(0, w, 2)) > w / 2 * 0.6]
-    cols = [x for x in range(w) if sum(far(px[x, y]) for y in range(rows[0], rows[-1] + 1, 2)) > (rows[-1] - rows[0]) / 2 * 0.6]
-    return im.crop((cols[0] + 2, rows[0] + 2, cols[-1] - 1, rows[-1] - 1))
+    line = lambda pts: sum(purple(px[x, y]) for x, y in pts) > len(pts) * 0.3
+    x0, y0, x1, y1 = 0, 0, w - 1, h - 1
+    while x0 < w // 3 and line([(x0, y) for y in range(y0, y1, 3)]): x0 += 1
+    while x1 > w * 2 // 3 and line([(x1, y) for y in range(y0, y1, 3)]): x1 -= 1
+    while y0 < h // 3 and line([(x, y0) for x in range(x0, x1, 3)]): y0 += 1
+    while y1 > h * 2 // 3 and line([(x, y1) for x in range(x0, x1, 3)]): y1 -= 1
+    m = 2  # пара пикселей на размытый край рамки
+    return im.crop((x0 + m if x0 else 0, y0 + m if y0 else 0, x1 - m + 1 if x1 < w - 1 else w, y1 - m + 1 if y1 < h - 1 else h))
 
 for src in sorted(glob.glob(os.path.join(D, 'src-*'))):
     base = os.path.splitext(os.path.basename(src))[0][4:]

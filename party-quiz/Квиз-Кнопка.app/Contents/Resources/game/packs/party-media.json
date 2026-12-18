@@ -522,6 +522,13 @@
               "answer": "Дрель (небоскрёб — это сверло)",
               "image": "/media/party-media/addreal-drill-q.jpg",
               "answerImage": "/media/party-media/addreal-drill-a.jpg"
+            },
+            {
+              "value": 1000,
+              "text": "Что добавили на картинку?",
+              "answer": "Точилку (лестница — это стружка карандаша)",
+              "image": "/media/party-media/addreal-sharpener-q.jpg",
+              "answerImage": "/media/party-media/addreal-sharpener-a.jpg"
             }
           ]
         }

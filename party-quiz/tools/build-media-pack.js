@@ -29,6 +29,11 @@ function addreal(name) {
   });
   return out;
 }
+// «Лапы убрал»: tools/paws/<имя>.jpg (делает tools/paws/crop.py)
+function paw(name) {
+  fs.copyFileSync(path.join(__dirname, 'paws', name + '.jpg'), path.join(OUT, 'paw-' + name + '.jpg'));
+  return { image: URL + 'paw-' + name + '.jpg' };
+}
 // «В молодости»: tools/young/<имя>-q.jpg (только молодое фото) и <имя>-a.jpg (полный кадр) — их делает tools/young/crop.py
 function young(name) {
   const out = {};
@@ -345,6 +350,9 @@ async function makeVideos(browser) {
         { name: 'Называлось раньше', questions: [
           Q(200, 'Назовите современное название страны: это островное государство со времён португальского вторжения и до 1972 года в европейских языках называлось Цейлон.', 'Шри-Ланка'), // сложность 1
           Q(400, 'Назовите современное название страны: до 1939 года она называлась Сиам.', 'Таиланд'), // сложность 2
+        ] },
+        { name: 'Лапы убрал', questions: [
+          Q(200, 'Чья это лапка?', 'Тарантула', paw('tarantula')), // сложность 4
         ] },
       ]) }),
     ],

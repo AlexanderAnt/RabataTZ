@@ -23,9 +23,10 @@ def trim(im):
     m = 2  # пара пикселей на размытый край рамки
     return im.crop((x0 + m if x0 else 0, y0 + m if y0 else 0, x1 - m + 1 if x1 < w - 1 else w, y1 - m + 1 if y1 < h - 1 else h))
 
-for src in sorted(glob.glob(os.path.join(D, 'src-*'))):
-    base = os.path.splitext(os.path.basename(src))[0][4:]
-    im = Image.open(src).convert('RGB')
-    if base.endswith('-q'): im = trim(im)
-    im.save(os.path.join(D, base + '.jpg'), quality=92)
-    print(base, im.size)
+if __name__ == '__main__':
+    for src in sorted(glob.glob(os.path.join(D, 'src-*'))):
+        base = os.path.splitext(os.path.basename(src))[0][4:]
+        im = Image.open(src).convert('RGB')
+        if base.endswith('-q'): im = trim(im)
+        im.save(os.path.join(D, base + '.jpg'), quality=92)
+        print(base, im.size)

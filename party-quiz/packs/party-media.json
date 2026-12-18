@@ -556,6 +556,17 @@
               "answer": "Таиланд"
             }
           ]
+        },
+        {
+          "name": "Лапы убрал",
+          "questions": [
+            {
+              "value": 200,
+              "text": "Чья это лапка?",
+              "answer": "Тарантула",
+              "image": "/media/party-media/paw-tarantula.jpg"
+            }
+          ]
         }
       ]
     }

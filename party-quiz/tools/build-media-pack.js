@@ -39,6 +39,11 @@ function nick(name) {
   fs.copyFileSync(path.join(__dirname, 'nick', name + '.mp3'), path.join(OUT, 'nick-' + name + '.mp3'));
   return { audio: URL + 'nick-' + name + '.mp3' };
 }
+// «Бренды средних веков» (присланные картинки): tools/brands/<имя>.jpg
+function brand(name) {
+  fs.copyFileSync(path.join(__dirname, 'brands', name + '.jpg'), path.join(OUT, 'brand-' + name + '.jpg'));
+  return { image: URL + 'brand-' + name + '.jpg' };
+}
 // «В молодости»: tools/young/<имя>-q.jpg (только молодое фото) и <имя>-a.jpg (полный кадр) — их делает tools/young/crop.py
 function young(name) {
   const out = {};
@@ -286,6 +291,7 @@ async function makeVideos(browser) {
           Q(300, 'Какой современный бренд скрывается за этим гербом?', 'Mercedes-Benz (звезда — «земля, море, воздух»)', { image: img['medieval-mercedes'] }),
           Q(400, 'Какой современный бренд скрывается за этим гербом?', 'Audi (четыре кольца — союз четырёх компаний)', { image: img['medieval-audi'] }),
           Q(500, 'Какой современный бренд скрывается за этим гербом?', 'Shell', { image: img['medieval-shell'] }),
+          D(2, Q(600, 'Какой современный бренд скрывается за этим гербом?', 'KFC', brand('kfc'))),
         ] },
         { name: 'Поп-эзия', questions: [
           D(2, Q(200, 'Да, это верно, но подумай сама,\nсегодня вторник, значит, он — это я,\nи я тебе звоню —\nposition number two.', 'Кай Метов — «Position №2»')),

@@ -10,17 +10,23 @@
             {
               "value": 100,
               "text": "Какой современный бренд скрывается за этим гербом?",
+              "answer": "Mercedes-Benz",
+              "image": "/media/party-media/brand-mercedes.jpg"
+            },
+            {
+              "value": 200,
+              "text": "Какой современный бренд скрывается за этим гербом?",
               "answer": "KFC",
               "image": "/media/party-media/brand-kfc.jpg"
             },
             {
-              "value": 200,
+              "value": 300,
               "text": "Какой современный бренд скрывается за этим гербом?",
               "answer": "Polo Ralph Lauren",
               "image": "/media/party-media/brand-polo.jpg"
             },
             {
-              "value": 300,
+              "value": 400,
               "text": "Какой современный бренд скрывается за этим гербом?",
               "answer": "Rolex",
               "image": "/media/party-media/brand-rolex.jpg"

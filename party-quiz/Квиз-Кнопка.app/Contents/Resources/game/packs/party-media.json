@@ -508,6 +508,13 @@
               "answer": "Цоколь лампочки",
               "image": "/media/party-media/addreal-bulb-q.jpg",
               "answerImage": "/media/party-media/addreal-bulb-a.jpg"
+            },
+            {
+              "value": 600,
+              "text": "Что добавили на картинку?",
+              "answer": "Катушку спиннинга",
+              "image": "/media/party-media/addreal-reel-q.jpg",
+              "answerImage": "/media/party-media/addreal-reel-a.jpg"
             }
           ]
         }

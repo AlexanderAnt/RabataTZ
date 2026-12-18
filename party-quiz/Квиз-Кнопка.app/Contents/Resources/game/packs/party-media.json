@@ -426,6 +426,13 @@
               "answer": "Борис Моисеев",
               "image": "/media/party-media/young-moiseev-q.jpg",
               "answerImage": "/media/party-media/young-moiseev-a.jpg"
+            },
+            {
+              "value": 1200,
+              "text": "Кто это?",
+              "answer": "Уиллем Дефо",
+              "image": "/media/party-media/young-dafoe-q.jpg",
+              "answerImage": "/media/party-media/young-dafoe-a.jpg"
             }
           ]
         },

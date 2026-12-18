@@ -15,6 +15,11 @@ const ROOT = path.join(__dirname, '..');
 const SLUG = 'party-media';
 const OUT = path.join(ROOT, 'packs', 'media', SLUG);
 const URL = '/media/' + SLUG + '/';
+// «Поп-эзия»: картинки (и, если есть, mp3 с куском песни для ответа) лежат в tools/pop-poetry/<имя>.jpg|.mp3
+function popImg(name) {
+  fs.copyFileSync(path.join(__dirname, 'pop-poetry', name + '.jpg'), path.join(OUT, 'pop-' + name + '.jpg'));
+  return URL + 'pop-' + name + '.jpg';
+}
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'kk-pack-'));
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
@@ -284,12 +289,8 @@ async function makeVideos(browser) {
         ] },
       ] },
       Object.assign({}, sample.rounds[1], { categories: sample.rounds[1].categories.concat([
-        { name: 'Русская попса 90–2000-х', questions: [
-          Q(200, 'Какая группа стала победителем самой первой «Фабрики звёзд» (2002)?', '«Корни»'),
-          Q(400, 'Первые клипы этой певицы были 3D-мультфильмами (девочка и доберман). Настоящую исполнительницу зрители впервые увидели только в 2003-м, на финале «Фабрики звёзд-2». Кто она?', 'Глюкоза (Наталья Ионова)'),
-          Q(600, 'Солист какой группы был саунд-продюсером дебютного альбома Земфиры (1999)?', '«Мумий Тролль» — Илья Лагутенко'),
-          Q(800, 'Какая группа представляла Россию на Евровидении-2002 с песней «Northern Girl»?', '«Премьер-министр» (Prime Minister), 10-е место'),
-          Q(1000, 'Какой британский продюсер (Frankie Goes to Hollywood, Seal) сделал из «Я сошла с ума» англоязычный хит «All the Things She Said»?', 'Тревор Хорн'),
+        { name: 'Поп-эзия', questions: [
+          Q(200, 'Чьи это стихи?', 'Филипп Киркоров — «Огонь и вода»', { image: popImg('kirkorov') }),
         ] },
       ]) }),
     ],

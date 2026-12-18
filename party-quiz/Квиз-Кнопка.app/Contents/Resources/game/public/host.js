@@ -116,6 +116,7 @@
         let res = c.result === 'correct' ? '✓ ' + esc((player(c.winnerId) || {}).name) + ' +' + c.value : c.result === 'timeout' ? 'Время вышло' : 'Никто не ответил';
         return '<div class="qcat">' + esc(c.category) + ' · ' + c.value + '</div><div class="qtext">' + esc(c.text) + '</div>' +
           '<div class="qans">Ответ: <b>' + esc(c.answer) + '</b></div><div class="state">' + res + '</div>' +
+          (c.answerAudio ? '<button class="replay" data-act="replay">↻ Повторить песню <kbd class="desk">R</kbd></button>' : '') +
           '<button class="primary big" data-act="board">К табло →</button>';
       }
       case 'results':
@@ -308,7 +309,7 @@
     const c = S.current;
     const k = e.code;
     if ((e.metaKey || e.ctrlKey) && k === 'KeyZ') { e.preventDefault(); act('undo'); return; }
-    if (k === 'KeyR' && !e.metaKey && !e.ctrlKey && c && (c.audio || c.video)) { e.preventDefault(); act('replay'); return; }
+    if (k === 'KeyR' && !e.metaKey && !e.ctrlKey && c && (c.audio || c.video || c.answerAudio)) { e.preventDefault(); act('replay'); return; }
     if (S.phase === 'question' && c && c.state === 'answering') {
       if (k === 'Enter' || k === 'NumpadEnter') { e.preventDefault(); act('judge', { correct: true }); }
       else if (k === 'Backspace' || k === 'Delete') { e.preventDefault(); act('judge', { correct: false }); }

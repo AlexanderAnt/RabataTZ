@@ -156,7 +156,7 @@
   function unlockMedia() {
     if (mediaKey && blocked) {
       var c = S && S.current;
-      if (c && c.audio) { audioEl.muted = false; tryPlay(audioEl, false); }
+      if (c && (c.audio || (S.phase === 'answer' && c.answerAudio))) { audioEl.muted = false; tryPlay(audioEl, false); }
       if (c && c.video) { videoEl.muted = false; tryPlay(videoEl, true); }
       return;
     }
@@ -169,16 +169,18 @@
   function replayMedia() {
     if (!mediaKey) return;
     var c = S.current;
-    if (c.audio) { audioEl.currentTime = 0; tryPlay(audioEl, false); }
-    if (c.video) { videoEl.currentTime = 0; tryPlay(videoEl, true); }
+    if (c.audio || (S.phase === 'answer' && c.answerAudio)) { audioEl.currentTime = 0; tryPlay(audioEl, false); }
+    if (c.video && S.phase !== 'answer') { videoEl.currentTime = 0; tryPlay(videoEl, true); }
   }
 
   function placeMedia() {
     var c = S.current, slot = document.getElementById('qmedia');
     var key = c && S.phase === 'question' ? S.round + '-' + c.c + '-' + c.q : null;
+    if (c && S.phase === 'answer' && c.answerAudio) key = 'ans-' + S.round + '-' + c.c + '-' + c.q;
     if (key !== mediaKey) {
       stopMedia();
       mediaEl = null; mediaKey = key;
+      if (key && S.phase === 'answer') { audioEl.muted = PREVIEW; audioEl.src = c.answerAudio; audioEl.currentTime = 0; tryPlay(audioEl, false); return; }
       if (key && (c.image || c.audio || c.video)) {
         mediaEl = document.createElement('div');
         mediaEl.className = 'qmedia';

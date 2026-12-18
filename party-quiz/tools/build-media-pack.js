@@ -34,6 +34,11 @@ function paw(name) {
   fs.copyFileSync(path.join(__dirname, 'paws', name + '.jpg'), path.join(OUT, 'paw-' + name + '.jpg'));
   return { image: URL + 'paw-' + name + '.jpg' };
 }
+// «Музыка из Никелодеон»: tools/nick/<имя>.mp3 (заставки с archive.org, громкость выровнена)
+function nick(name) {
+  fs.copyFileSync(path.join(__dirname, 'nick', name + '.mp3'), path.join(OUT, 'nick-' + name + '.mp3'));
+  return { audio: URL + 'nick-' + name + '.mp3' };
+}
 // «В молодости»: tools/young/<имя>-q.jpg (только молодое фото) и <имя>-a.jpg (полный кадр) — их делает tools/young/crop.py
 function young(name) {
   const out = {};
@@ -354,6 +359,15 @@ async function makeVideos(browser) {
         { name: 'Лапы убрал', questions: [
           Q(200, 'Чья это лапка?', 'Тарантула', paw('tarantula')), // сложность 4
           Q(400, 'Чья это лапка?', 'Крокодила', paw('crocodile')), // сложность 2
+          Q(600, 'Чья это лапка?', 'Кенгуру', paw('kangaroo')), // сложность 3
+        ] },
+        { name: 'Музыка из Никелодеон', questions: [
+          Q(200, 'Заставка какого мультфильма?', 'Губка Боб Квадратные Штаны', nick('spongebob')), // сложность 1
+          Q(400, 'Заставка какого мультфильма?', 'Ох уж эти детки (Rugrats)', nick('rugrats')), // сложность 2
+          Q(600, 'Заставка какого мультфильма?', 'Котопёс (CatDog)', nick('catdog')), // сложность 2
+          Q(800, 'Заставка какого мультфильма?', 'Новая жизнь Рокко', nick('rocko')), // сложность 3
+          Q(1000, 'Заставка какого мультфильма?', 'Ааах!!! Настоящие монстры', nick('monsters')), // сложность 4
+          Q(1200, 'Заставка какого мультфильма?', 'Крутые бобры', nick('beavers')), // сложность 4
         ] },
       ]) }),
     ],

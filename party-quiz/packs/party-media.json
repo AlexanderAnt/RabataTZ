@@ -419,6 +419,13 @@
               "answer": "Михаил Горшенёв (Горшок)",
               "image": "/media/party-media/young-gorshok-q.jpg",
               "answerImage": "/media/party-media/young-gorshok-a.jpg"
+            },
+            {
+              "value": 1000,
+              "text": "Назовите российского певца",
+              "answer": "Борис Моисеев",
+              "image": "/media/party-media/young-moiseev-q.jpg",
+              "answerImage": "/media/party-media/young-moiseev-a.jpg"
             }
           ]
         },

@@ -22,11 +22,17 @@
             {
               "value": 300,
               "text": "Какой современный бренд скрывается за этим гербом?",
+              "answer": "Adidas",
+              "image": "/media/party-media/brand-adidas.jpg"
+            },
+            {
+              "value": 400,
+              "text": "Какой современный бренд скрывается за этим гербом?",
               "answer": "Polo Ralph Lauren",
               "image": "/media/party-media/brand-polo.jpg"
             },
             {
-              "value": 400,
+              "value": 500,
               "text": "Какой современный бренд скрывается за этим гербом?",
               "answer": "Rolex",
               "image": "/media/party-media/brand-rolex.jpg"

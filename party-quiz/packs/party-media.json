@@ -18,6 +18,12 @@
               "text": "Какой современный бренд скрывается за этим гербом?",
               "answer": "Polo Ralph Lauren",
               "image": "/media/party-media/brand-polo.jpg"
+            },
+            {
+              "value": 300,
+              "text": "Какой современный бренд скрывается за этим гербом?",
+              "answer": "Rolex",
+              "image": "/media/party-media/brand-rolex.jpg"
             }
           ]
         },

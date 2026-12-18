@@ -20,6 +20,15 @@ function dish(name) {
   fs.copyFileSync(path.join(__dirname, 'dishes', name + '.jpg'), path.join(OUT, 'dish-' + name + '.jpg'));
   return { image: URL + 'dish-' + name + '.jpg' };
 }
+// «Допреальность»: tools/addreal/<имя>-q.jpg (с закрытым куском) и <имя>-a.jpg (ответ) — делает tools/addreal/crop.py
+function addreal(name) {
+  const out = {};
+  [['q', 'image'], ['a', 'answerImage']].forEach(([suf, key]) => {
+    fs.copyFileSync(path.join(__dirname, 'addreal', name + '-' + suf + '.jpg'), path.join(OUT, 'addreal-' + name + '-' + suf + '.jpg'));
+    out[key] = URL + 'addreal-' + name + '-' + suf + '.jpg';
+  });
+  return out;
+}
 // «В молодости»: tools/young/<имя>-q.jpg (только молодое фото) и <имя>-a.jpg (полный кадр) — их делает tools/young/crop.py
 function young(name) {
   const out = {};
@@ -316,6 +325,9 @@ async function makeVideos(browser) {
           Q(200, 'Химия: как называется химический элемент, который обозначается в таблице Менделеева «As»?', 'Мышьяк'), // сложность 3
           Q(400, 'Какой учёный, если верить легенде, сжёг корабли римлян с помощью зеркал? Дело было во время осады Сиракуз.', 'Архимед'), // сложность 1
           Q(600, 'Сколько будет 80 : 0,5?', '160'), // сложность 2
+        ] },
+        { name: 'Допреальность', questions: [
+          Q(200, 'Что добавили на картинку?', 'Ручку зонтика', addreal('umbrella')), // сложность 2
         ] },
       ]) }),
     ],

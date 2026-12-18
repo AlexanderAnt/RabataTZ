@@ -450,6 +450,18 @@
               "answer": "160"
             }
           ]
+        },
+        {
+          "name": "Допреальность",
+          "questions": [
+            {
+              "value": 200,
+              "text": "Что добавили на картинку?",
+              "answer": "Ручку зонтика",
+              "image": "/media/party-media/addreal-umbrella-q.jpg",
+              "answerImage": "/media/party-media/addreal-umbrella-a.jpg"
+            }
+          ]
         }
       ]
     }

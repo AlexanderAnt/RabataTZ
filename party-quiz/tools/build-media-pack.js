@@ -15,11 +15,6 @@ const ROOT = path.join(__dirname, '..');
 const SLUG = 'party-media';
 const OUT = path.join(ROOT, 'packs', 'media', SLUG);
 const URL = '/media/' + SLUG + '/';
-// «Поп-эзия»: картинки (и, если есть, mp3 с куском песни для ответа) лежат в tools/pop-poetry/<имя>.jpg|.mp3
-function popImg(name) {
-  fs.copyFileSync(path.join(__dirname, 'pop-poetry', name + '.jpg'), path.join(OUT, 'pop-' + name + '.jpg'));
-  return URL + 'pop-' + name + '.jpg';
-}
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'kk-pack-'));
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
@@ -290,7 +285,7 @@ async function makeVideos(browser) {
       ] },
       Object.assign({}, sample.rounds[1], { categories: sample.rounds[1].categories.concat([
         { name: 'Поп-эзия', questions: [
-          Q(200, 'Чьи это стихи?', 'Филипп Киркоров — «Огонь и вода»', { image: popImg('kirkorov') }),
+          Q(200, 'На квадрате пола — тысяча ошалелых ног,\nи лучом проколот твой загорелый бок.\nПесню «Красных перцев» кто-то поставит под конец,\nэто играет сердце с дырками для колец.', 'Филипп Киркоров — «Огонь и вода»'),
         ] },
       ]) }),
     ],

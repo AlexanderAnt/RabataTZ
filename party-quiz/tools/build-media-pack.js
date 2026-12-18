@@ -15,6 +15,15 @@ const ROOT = path.join(__dirname, '..');
 const SLUG = 'party-media';
 const OUT = path.join(ROOT, 'packs', 'media', SLUG);
 const URL = '/media/' + SLUG + '/';
+// «В молодости»: tools/young/<имя>-q.jpg (только молодое фото) и <имя>-a.jpg (полный кадр) — их делает tools/young/crop.py
+function young(name) {
+  const out = {};
+  [['q', 'image'], ['a', 'answerImage']].forEach(([suf, key]) => {
+    fs.copyFileSync(path.join(__dirname, 'young', name + '-' + suf + '.jpg'), path.join(OUT, 'young-' + name + '-' + suf + '.jpg'));
+    out[key] = URL + 'young-' + name + '-' + suf + '.jpg';
+  });
+  return out;
+}
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'kk-pack-'));
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
@@ -288,6 +297,9 @@ async function makeVideos(browser) {
           Q(200, 'Да, это верно, но подумай сама,\nсегодня вторник, значит, он — это я,\nи я тебе звоню —\nposition number two.', 'Кай Метов — «Position №2»'),
           Q(400, 'На квадрате пола — тысяча ошалелых ног,\nи лучом проколот твой загорелый бок.\nПесню «Красных перцев» кто-то поставит под конец,\nэто играет сердце с дырками для колец.', 'Филипп Киркоров — «Огонь и вода»'),
           Q(600, 'Иду по стеклам босиком,\nпродляя стену в бесконечность,\nа ночь становится песком\nи тихо падает на плечи.', 'Группа «Пропаганда»'),
+        ] },
+        { name: 'В молодости', questions: [
+          Q(200, 'Кто это?', 'Билл Мюррей', young('murray')),
         ] },
       ]) }),
     ],

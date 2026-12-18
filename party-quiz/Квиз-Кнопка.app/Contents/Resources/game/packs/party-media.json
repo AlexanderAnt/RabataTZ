@@ -388,6 +388,18 @@
               "answer": "Группа «Пропаганда»"
             }
           ]
+        },
+        {
+          "name": "В молодости",
+          "questions": [
+            {
+              "value": 200,
+              "text": "Кто это?",
+              "answer": "Билл Мюррей",
+              "image": "/media/party-media/young-murray-q.jpg",
+              "answerImage": "/media/party-media/young-murray-a.jpg"
+            }
+          ]
         }
       ]
     }

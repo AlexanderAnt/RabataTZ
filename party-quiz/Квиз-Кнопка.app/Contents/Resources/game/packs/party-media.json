@@ -405,6 +405,13 @@
               "answer": "Сэмюэл Л. Джексон",
               "image": "/media/party-media/young-jackson-q.jpg",
               "answerImage": "/media/party-media/young-jackson-a.jpg"
+            },
+            {
+              "value": 600,
+              "text": "Кто это?",
+              "answer": "Фредди Меркьюри",
+              "image": "/media/party-media/young-mercury-q.jpg",
+              "answerImage": "/media/party-media/young-mercury-a.jpg"
             }
           ]
         },

@@ -1,6 +1,6 @@
 """«В молодости»: из скриншота (два фото на цветном фоне + подпись) делает
 <имя>-q.jpg — только левое (молодое) фото и <имя>-a.jpg — полный кадр.
-Если молодое фото справа, файл называется src-<имя>@right.*
+Если молодое фото справа, файл называется src-<имя>@right.*; @b370 — обрезать вопрос снизу по y=370 (убрать мусор)
 Запуск: python3 tools/young/crop.py  (обрабатывает все src-*.* в этой папке)"""
 import glob, os
 from PIL import Image
@@ -12,8 +12,10 @@ def far(p, bg):
 
 for src in sorted(glob.glob(os.path.join(D, 'src-*'))):
     name = os.path.splitext(os.path.basename(src))[0][4:]
-    right = name.endswith('@right')
+    opts = name.split('@')[1:]
     name = name.split('@')[0]
+    right = 'right' in opts
+    bottom = next((int(o[1:]) for o in opts if o.startswith('b')), None)
     im = Image.open(src).convert('RGB')
     w, h = im.size
     px = im.load()
@@ -36,7 +38,7 @@ for src in sorted(glob.glob(os.path.join(D, 'src-*'))):
     if jump(seam) > (y1 - y0) * 20:
         if right: x0 = max(x0, seam)
         else: x1 = min(x1, seam)
-    box = (x0, y0, x1, y1 + 1)
+    box = (x0, y0, x1, min(y1 + 1, bottom or h))
     im.crop(box).save(os.path.join(D, name + '-q.jpg'), quality=92)
     im.save(os.path.join(D, name + '-a.jpg'), quality=92)
     print(name, box, im.size)

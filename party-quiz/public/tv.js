@@ -202,7 +202,11 @@
     if (slot && mediaEl && mediaEl.parentNode !== slot) slot.appendChild(mediaEl);
     // кнопку нажали — пауза, чтобы было слышно ответ; после неверного ответа — продолжаем
     if (mediaEl && c) {
-      [audioEl, videoEl].forEach(function (el) {
+      // только проигрыватели этого вопроса: в audioEl/videoEl может остаться трек прошлого вопроса
+      var own = [];
+      if (c.audio) own.push(audioEl);
+      if (c.video) own.push(videoEl);
+      own.forEach(function (el) {
         if (!el.src || el.src === SILENT) return;
         if (c.state === 'answering') el.pause();
         else if (c.state === 'armed' && el.paused && !el.ended && el.currentTime > 0) tryPlay(el, el === videoEl);

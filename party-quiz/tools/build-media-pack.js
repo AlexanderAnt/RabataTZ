@@ -353,6 +353,7 @@ async function makeVideos(browser) {
         ] },
         { name: 'Лапы убрал', questions: [
           Q(200, 'Чья это лапка?', 'Тарантула', paw('tarantula')), // сложность 4
+          Q(400, 'Чья это лапка?', 'Крокодила', paw('crocodile')), // сложность 2
         ] },
       ]) }),
     ],

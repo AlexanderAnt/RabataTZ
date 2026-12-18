@@ -565,6 +565,12 @@
               "text": "Чья это лапка?",
               "answer": "Тарантула",
               "image": "/media/party-media/paw-tarantula.jpg"
+            },
+            {
+              "value": 400,
+              "text": "Чья это лапка?",
+              "answer": "Крокодила",
+              "image": "/media/party-media/paw-crocodile.jpg"
             }
           ]
         }

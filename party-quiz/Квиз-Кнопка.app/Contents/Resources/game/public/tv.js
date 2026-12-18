@@ -82,7 +82,9 @@
     for (i = 0; i < b.length; i++) rows = Math.max(rows, b[i].q.length);
     h = '<div class="roundname">' + esc(S.roundName) + (S.roundDone ? ' — завершён' : '') + '</div><table class="board">';
     h += '<tr style="height:16%">';
-    for (i = 0; i < b.length; i++) h += '<td class="cat">' + esc(b[i].name) + '</td>';
+    // много тем — уменьшаем шрифт заголовков, чтобы длинные слова не вылезали за плашку
+    var catFs = b.length > 6 ? ' style="font-size:' + (11 / b.length).toFixed(2) + 'vw"' : '';
+    for (i = 0; i < b.length; i++) h += '<td class="cat"' + catFs + '>' + esc(b[i].name) + '</td>';
     h += '</tr>';
     for (k = 0; k < rows; k++) {
       h += '<tr>';

@@ -44,6 +44,15 @@ function brand(name) {
   fs.copyFileSync(path.join(__dirname, 'brands', name + '.jpg'), path.join(OUT, 'brand-' + name + '.jpg'));
   return { image: URL + 'brand-' + name + '.jpg' };
 }
+// «В какой стране Серёжа»: tools/serezha/<имя>-q.jpg (обрезанное превью) и <имя>-a.jpg (полное) — присланы готовыми
+function serezha(name) {
+  const out = {};
+  [['q', 'image'], ['a', 'answerImage']].forEach(([suf, key]) => {
+    fs.copyFileSync(path.join(__dirname, 'serezha', name + '-' + suf + '.jpg'), path.join(OUT, 'serezha-' + name + '-' + suf + '.jpg'));
+    out[key] = URL + 'serezha-' + name + '-' + suf + '.jpg';
+  });
+  return out;
+}
 // «В молодости»: tools/young/<имя>-q.jpg (только молодое фото) и <имя>-a.jpg (полный кадр) — их делает tools/young/crop.py
 function young(name) {
   const out = {};
@@ -367,6 +376,14 @@ async function makeVideos(browser) {
           D(3, Q(600, 'ДОМА НА', 'Мадона')),
           D(4, Q(800, 'МИЛА ВЕРА', 'Валмиера')),
           D(5, Q(1000, 'ЛАСТЫ СУРКА', 'Саулкрасты')),
+        ] },
+        { name: 'В какой стране Серёжа', questions: [
+          D(1, Q(200, 'В какой стране Серёжа?', 'Япония', serezha('yaponiya'))),
+          D(2, Q(400, 'В какой стране Серёжа?', 'Греция', serezha('gretsiya'))),
+          D(3, Q(600, 'В какой стране Серёжа?', 'Латвия', serezha('latviya'))),
+          D(4, Q(800, 'В какой стране Серёжа?', 'Казахстан', serezha('kazakhstan'))),
+          D(5, Q(1000, 'В какой стране Серёжа?', 'Монако', serezha('monako'))),
+          D(5, Q(1200, 'В какой стране Серёжа?', 'Германия', serezha('germaniya'))),
         ] },
       ].map(byDifficulty(200)) },
     ],

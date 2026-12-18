@@ -397,6 +397,53 @@
               "answer": "Саулкрасты"
             }
           ]
+        },
+        {
+          "name": "В какой стране Серёжа",
+          "questions": [
+            {
+              "value": 200,
+              "text": "В какой стране Серёжа?",
+              "answer": "Япония",
+              "image": "/media/party-media/serezha-yaponiya-q.jpg",
+              "answerImage": "/media/party-media/serezha-yaponiya-a.jpg"
+            },
+            {
+              "value": 400,
+              "text": "В какой стране Серёжа?",
+              "answer": "Греция",
+              "image": "/media/party-media/serezha-gretsiya-q.jpg",
+              "answerImage": "/media/party-media/serezha-gretsiya-a.jpg"
+            },
+            {
+              "value": 600,
+              "text": "В какой стране Серёжа?",
+              "answer": "Латвия",
+              "image": "/media/party-media/serezha-latviya-q.jpg",
+              "answerImage": "/media/party-media/serezha-latviya-a.jpg"
+            },
+            {
+              "value": 800,
+              "text": "В какой стране Серёжа?",
+              "answer": "Казахстан",
+              "image": "/media/party-media/serezha-kazakhstan-q.jpg",
+              "answerImage": "/media/party-media/serezha-kazakhstan-a.jpg"
+            },
+            {
+              "value": 1000,
+              "text": "В какой стране Серёжа?",
+              "answer": "Монако",
+              "image": "/media/party-media/serezha-monako-q.jpg",
+              "answerImage": "/media/party-media/serezha-monako-a.jpg"
+            },
+            {
+              "value": 1200,
+              "text": "В какой стране Серёжа?",
+              "answer": "Германия",
+              "image": "/media/party-media/serezha-germaniya-q.jpg",
+              "answerImage": "/media/party-media/serezha-germaniya-a.jpg"
+            }
+          ]
         }
       ]
     }

@@ -398,6 +398,13 @@
               "answer": "Билл Мюррей",
               "image": "/media/party-media/young-murray-q.jpg",
               "answerImage": "/media/party-media/young-murray-a.jpg"
+            },
+            {
+              "value": 400,
+              "text": "Кто это?",
+              "answer": "Сэмюэл Л. Джексон",
+              "image": "/media/party-media/young-jackson-q.jpg",
+              "answerImage": "/media/party-media/young-jackson-a.jpg"
             }
           ]
         },

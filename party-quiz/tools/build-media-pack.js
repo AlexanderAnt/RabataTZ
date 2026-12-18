@@ -305,6 +305,7 @@ async function makeVideos(browser) {
         ] },
         { name: 'В молодости', questions: [
           Q(200, 'Кто это?', 'Билл Мюррей', young('murray')),
+          Q(400, 'Кто это?', 'Сэмюэл Л. Джексон', young('jackson')),
         ] },
         { name: 'Назовите блюдо', questions: [
           Q(200, 'Назовите блюдо', 'Бешбармак', dish('beshbarmak')),

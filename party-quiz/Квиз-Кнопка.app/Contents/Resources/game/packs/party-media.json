@@ -412,6 +412,13 @@
               "answer": "Фредди Меркьюри",
               "image": "/media/party-media/young-mercury-q.jpg",
               "answerImage": "/media/party-media/young-mercury-a.jpg"
+            },
+            {
+              "value": 800,
+              "text": "Назовите российского певца",
+              "answer": "Михаил Горшенёв (Горшок)",
+              "image": "/media/party-media/young-gorshok-q.jpg",
+              "answerImage": "/media/party-media/young-gorshok-a.jpg"
             }
           ]
         },

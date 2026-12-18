@@ -501,6 +501,13 @@
               "answer": "Ручку зонтика",
               "image": "/media/party-media/addreal-umbrella-q.jpg",
               "answerImage": "/media/party-media/addreal-umbrella-a.jpg"
+            },
+            {
+              "value": 400,
+              "text": "Что добавили на картинку?",
+              "answer": "Цоколь лампочки",
+              "image": "/media/party-media/addreal-bulb-q.jpg",
+              "answerImage": "/media/party-media/addreal-bulb-a.jpg"
             }
           ]
         }

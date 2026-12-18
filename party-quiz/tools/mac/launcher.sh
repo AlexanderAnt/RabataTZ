@@ -23,7 +23,9 @@ open_windows() {
   if [ -n "$chrome" ]; then
     open -na "$chrome" --args --new-window "$url/host"
     sleep 0.7
-    open -na "$chrome" --args --app="$url/tv"
+    # отдельный профиль табло: звук и видео играют без клика, окно помнит своё место на телевизоре
+    open -na "$chrome" --args --user-data-dir="$SUP/data/tv-chrome" --autoplay-policy=no-user-gesture-required \
+      --no-first-run --no-default-browser-check --app="$url/tv"
   else
     open "$url/host"; sleep 0.7; open "$url/tv"
   fi

@@ -136,7 +136,12 @@
   $hint.innerHTML = '&#128264; Кликните по табло, чтобы запустить звук и видео';
   document.getElementById('app').appendChild($hint);
 
-  function setBlocked(b) { blocked = b; $hint.className = b && !PREVIEW ? '' : 'hidden'; }
+  function setBlocked(b) {
+    if (!PREVIEW && b !== blocked) {
+      try { var x = new XMLHttpRequest(); x.open('POST', '/api/tv-status'); x.setRequestHeader('Content-Type', 'application/json'); x.send(JSON.stringify({ blocked: b })); } catch (e) { /* */ }
+    }
+    blocked = b; $hint.className = b && !PREVIEW ? '' : 'hidden';
+  }
   function tryPlay(el, allowMute) {
     var p;
     try { p = el.play(); } catch (e) { p = null; }

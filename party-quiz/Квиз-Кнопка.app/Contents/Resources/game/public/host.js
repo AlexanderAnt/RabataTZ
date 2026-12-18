@@ -96,7 +96,8 @@
         let h = '<div class="qcat">' + esc(c.category) + ' · ' + c.value + '</div><div class="qtext">' + esc(c.text) + '</div>' +
           (c.image ? '<img class="qthumb" src="' + esc(c.image) + '">' : '') +
           (c.audio || c.video ? '<button class="replay" data-act="replay">↻ Повторить ' + (c.video ? 'видео' : 'музыку') + ' с начала <kbd class="desk">R</kbd></button>' : '') +
-          '<div class="qans">Ответ: <b>' + esc(c.answer) + '</b></div>';
+          '<div class="qans">Ответ: <b>' + esc(c.answer) + '</b></div>' +
+          (S.tvBlocked ? '<div class="tvblocked">🔇 Браузер не даёт табло играть звук. Кликните один раз по окну табло — и нажмите «Повторить».</div>' : '');
         if (c.state === 'answering') {
           const p = player(c.answeringId);
           h += '<div class="ansname" style="background:' + (p ? p.color : '#ffd740') + '">' + esc(p ? p.name : '?') + '</div>' +

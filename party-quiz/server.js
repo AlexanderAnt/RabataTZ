@@ -441,12 +441,14 @@ function publicView(role) {
     v.ips = lanIps();
     v.packs = listPacks();
     v.canUndo = history.length > 0;
+    v.tvBlocked = tvBlocked;
   }
   return v;
 }
 
 // ---------------------------------------------------------------- SSE
 const clients = new Set();
+let tvBlocked = false;
 function sseSend(c, event, data) {
   if (c.res.writableEnded || c.res.destroyed) return;
   try { c.res.write('event: ' + event + '\ndata: ' + JSON.stringify(data) + '\n\n'); } catch (e) { /* закрыт */ }
@@ -594,6 +596,13 @@ const server = http.createServer(async (req, res) => {
 
     const body = await readBody(req);
 
+    // табло сообщает, что браузер не даёт играть звук (нужен клик по окну табло) — показываем ведущему
+    if (p === '/api/tv-status') {
+      const b = !!body.blocked;
+      if (b !== tvBlocked) { tvBlocked = b; broadcast(); }
+      return json(res, 200, { ok: true });
+    }
+
     if (p === '/api/join') {
       const name = String(body.name || '').trim().slice(0, 20);
       let pl = body.token && game.players.find(x => x.token === body.token);
@@ -680,7 +689,10 @@ function openWindows() {
   if (chrome) {
     run(['-na', chrome, '--args', '--new-window', local + '/host']);
     // --app: окно без вкладок и адресной строки — идеально для телевизора
-    setTimeout(() => run(['-na', chrome, '--args', '--app=' + local + '/tv']), 700);
+    // отдельный профиль: флаги точно применятся, звук играет без клика, а окно запоминает своё место на телевизоре
+    const prof = path.join(process.env.KK_DATA || DATA, 'tv-chrome');
+    setTimeout(() => run(['-na', chrome, '--args', '--user-data-dir=' + prof, '--autoplay-policy=no-user-gesture-required',
+      '--no-first-run', '--no-default-browser-check', '--app=' + local + '/tv']), 700);
   } else {
     run([local + '/host']);
     setTimeout(() => run([local + '/tv']), 700);

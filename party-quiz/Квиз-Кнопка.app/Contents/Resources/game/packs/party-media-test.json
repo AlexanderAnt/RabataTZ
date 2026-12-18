@@ -338,7 +338,7 @@
             {
               "value": 200,
               "text": "Заставка какого мультфильма?",
-              "answer": "Губка Боб Квадратные Штаны",
+              "answer": "Губка Боб Квадратные Штаны (SpongeBob SquarePants)",
               "audio": "/media/party-media/nick-spongebob.mp3"
             },
             {
@@ -356,19 +356,19 @@
             {
               "value": 800,
               "text": "Заставка какого мультфильма?",
-              "answer": "Новая жизнь Рокко",
+              "answer": "Новая жизнь Рокко (Rocko’s Modern Life)",
               "audio": "/media/party-media/nick-rocko.mp3"
             },
             {
               "value": 1000,
               "text": "Заставка какого мультфильма?",
-              "answer": "Ааах!!! Настоящие монстры",
+              "answer": "Ааах!!! Настоящие монстры (Aaahh!!! Real Monsters)",
               "audio": "/media/party-media/nick-monsters.mp3"
             },
             {
               "value": 1200,
               "text": "Заставка какого мультфильма?",
-              "answer": "Крутые бобры",
+              "answer": "Крутые бобры (The Angry Beavers)",
               "audio": "/media/party-media/nick-beavers.mp3"
             }
           ]

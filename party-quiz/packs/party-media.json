@@ -367,6 +367,36 @@
               "audio": "/media/party-media/nick-beavers.mp3"
             }
           ]
+        },
+        {
+          "name": "Анаграммы: города Латвии",
+          "questions": [
+            {
+              "value": 200,
+              "text": "ИГРА",
+              "answer": "Рига"
+            },
+            {
+              "value": 400,
+              "text": "АГА, ЛЕВ",
+              "answer": "Елгава"
+            },
+            {
+              "value": 600,
+              "text": "ДОМА НА",
+              "answer": "Мадона"
+            },
+            {
+              "value": 800,
+              "text": "МИЛА ВЕРА",
+              "answer": "Валмиера"
+            },
+            {
+              "value": 1000,
+              "text": "ЛАСТЫ СУРКА",
+              "answer": "Саулкрасты"
+            }
+          ]
         }
       ]
     }

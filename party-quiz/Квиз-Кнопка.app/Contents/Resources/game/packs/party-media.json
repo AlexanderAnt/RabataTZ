@@ -577,6 +577,12 @@
               "text": "Чья это лапка?",
               "answer": "Кенгуру",
               "image": "/media/party-media/paw-kangaroo.jpg"
+            },
+            {
+              "value": 800,
+              "text": "Чья это лапка?",
+              "answer": "Крота",
+              "image": "/media/party-media/paw-mole.jpg"
             }
           ]
         },

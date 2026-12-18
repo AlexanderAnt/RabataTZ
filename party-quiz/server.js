@@ -23,6 +23,8 @@ const siq = require('./lib/siq.js');
 qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
 
 let PORT = Number(process.env.PORT) || 8080;
+// версия игры (sha коммита) — её пишет Mac-приложение при обновлении; по ней лаунчер понимает, что запущена старая версия
+const VERSION = (() => { try { return fs.readFileSync(path.join(__dirname, '.version'), 'utf8').trim(); } catch (e) { return ''; } })();
 const ROOT = __dirname;
 const PUB = path.join(ROOT, 'public');
 const PACKS = path.join(ROOT, 'packs');                 // встроенные паки
@@ -545,7 +547,7 @@ const server = http.createServer(async (req, res) => {
       return res.end(qr.createSvgTag({ cellSize: 8, margin: 16, scalable: true }));
     }
 
-    if (p === '/api/ping') return json(res, 200, { ok: true, app: 'kviz-knopka', url: baseUrl() });
+    if (p === '/api/ping') return json(res, 200, { ok: true, app: 'kviz-knopka', url: baseUrl(), ver: VERSION });
     if (p === '/api/me') {
       const pl = game.players.find(x => x.token === u.searchParams.get('token'));
       return pl ? json(res, 200, { id: pl.id, name: pl.name }) : json(res, 401, { error: 'unknown player' });

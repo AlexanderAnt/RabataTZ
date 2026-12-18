@@ -48,5 +48,6 @@ fs.copyFileSync(path.join(ROOT, 'server.js'), path.join(game, 'server.js'));
 fs.copyFileSync(path.join(ROOT, 'package.json'), path.join(game, 'package.json'));
 for (const d of ['lib', 'public', 'packs']) fs.cpSync(path.join(ROOT, d), path.join(game, d), { recursive: true });
 fs.rmSync(path.join(game, 'packs', 'media', '.gitkeep'), { force: true });
+fs.writeFileSync(path.join(game, '.version'), 'bundled\n'); // встроенная версия; скачанные обновления пишут сюда sha коммита
 
 console.log('Готово: ' + path.relative(process.cwd(), APP));

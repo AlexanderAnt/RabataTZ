@@ -29,14 +29,6 @@ open_windows() {
   fi
 }
 
-# 1. Игра уже работает — просто снова открываем окна ведущего и табло
-for port in $(seq 8080 8090); do
-  if curl -s -m 1 "http://localhost:$port/api/ping" 2>/dev/null | grep -q kviz-knopka; then
-    open_windows "$port"
-    exit 0
-  fi
-done
-
 # 2. Ищем Node.js (свой скачанный, Homebrew, nvm, официальный установщик)
 NODE=""
 for n in "$SUP/node/bin/node" /opt/homebrew/bin/node /usr/local/bin/node "$HOME"/.nvm/versions/node/*/bin/node "$HOME/.volta/bin/node"; do
@@ -75,7 +67,7 @@ update_game() {
   for br in $BRANCHES; do
     sha="$(curl -fsSL -m 6 -H 'Accept: application/vnd.github.sha' "https://api.github.com/repos/$REPO/commits/$br" 2>/dev/null)"
     [ ${#sha} -eq 40 ] || continue
-    if [ "$sha" = "$cur" ] && [ -f "$SUP/game/server.js" ]; then return 0; fi
+    if [ "$sha" = "$cur" ] && [ -f "$SUP/game/server.js" ] && [ -f "$SUP/game/.version" ]; then return 0; fi
     notify "Скачиваю обновление игры…"
     tmp="$(mktemp -d)"
     if curl -fsSL -m 300 "https://codeload.github.com/$REPO/tar.gz/$sha" -o "$tmp/repo.tgz" && tar -xzf "$tmp/repo.tgz" -C "$tmp" 2>/dev/null; then
@@ -83,6 +75,7 @@ update_game() {
       if [ -n "$dir" ] && [ -f "$dir/server.js" ] && "$NODE" --check "$dir/server.js" 2>/dev/null; then
         rm -rf "$dir/"*.app "$SUP/game.old"
         [ -d "$SUP/game" ] && mv "$SUP/game" "$SUP/game.old"
+        echo "$sha" > "$dir/.version"
         mv "$dir" "$SUP/game" && echo "$sha" > "$SUP/game.sha"
         rm -rf "$SUP/game.old" "$tmp"
         echo "$(date) обновлено до $br@${sha:0:7}" >> "$LOG"
@@ -97,6 +90,24 @@ update_game() {
 }
 update_game
 if [ -f "$SUP/game/server.js" ]; then GAME="$SUP/game"; fi
+
+# 3¾. Игра уже работает? Та же версия — просто снова открываем окна ведущего и табло.
+#     Старая версия — выключаем её (настройки и счёт сохраняются) и запускаем свежую.
+WANT="$(cat "$GAME/.version" 2>/dev/null)"
+for port in $(seq 8080 8090); do
+  pong="$(curl -s -m 1 "http://localhost:$port/api/ping" 2>/dev/null)"
+  echo "$pong" | grep -q kviz-knopka || continue
+  if [ -n "$WANT" ] && echo "$pong" | grep -q "\"ver\":\"$WANT\""; then
+    open_windows "$port"
+    exit 0
+  fi
+  echo "$(date) на порту $port работает старая версия — перезапускаю" >> "$LOG"
+  curl -s -m 3 -X POST -H 'Content-Type: application/json' -d '{"action":"shutdown"}' "http://localhost:$port/api/host" >/dev/null 2>&1
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    curl -s -m 1 "http://localhost:$port/api/ping" >/dev/null 2>&1 || break
+    sleep 0.5
+  done
+done
 
 # 4. Данные игры (настройки, Wi-Fi, счёт, загруженные паки) — в папке пользователя.
 #    При первом запуске забираем их из старой версии, запускавшейся из Терминала.

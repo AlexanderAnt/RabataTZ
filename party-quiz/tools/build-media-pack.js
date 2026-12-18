@@ -15,6 +15,11 @@ const ROOT = path.join(__dirname, '..');
 const SLUG = 'party-media';
 const OUT = path.join(ROOT, 'packs', 'media', SLUG);
 const URL = '/media/' + SLUG + '/';
+// «Назовите блюдо»: tools/dishes/<имя>.jpg (вырезает tools/dishes/crop.py)
+function dish(name) {
+  fs.copyFileSync(path.join(__dirname, 'dishes', name + '.jpg'), path.join(OUT, 'dish-' + name + '.jpg'));
+  return { image: URL + 'dish-' + name + '.jpg' };
+}
 // «В молодости»: tools/young/<имя>-q.jpg (только молодое фото) и <имя>-a.jpg (полный кадр) — их делает tools/young/crop.py
 function young(name) {
   const out = {};
@@ -300,6 +305,9 @@ async function makeVideos(browser) {
         ] },
         { name: 'В молодости', questions: [
           Q(200, 'Кто это?', 'Билл Мюррей', young('murray')),
+        ] },
+        { name: 'Назовите блюдо', questions: [
+          Q(200, 'Назовите блюдо', 'Бешбармак', dish('beshbarmak')),
         ] },
       ]) }),
     ],

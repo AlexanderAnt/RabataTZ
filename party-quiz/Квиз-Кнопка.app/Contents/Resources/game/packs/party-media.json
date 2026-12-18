@@ -400,6 +400,17 @@
               "answerImage": "/media/party-media/young-murray-a.jpg"
             }
           ]
+        },
+        {
+          "name": "Назовите блюдо",
+          "questions": [
+            {
+              "value": 200,
+              "text": "Назовите блюдо",
+              "answer": "Бешбармак",
+              "image": "/media/party-media/dish-beshbarmak.jpg"
+            }
+          ]
         }
       ]
     }

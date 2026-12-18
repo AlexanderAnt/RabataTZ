@@ -1,0 +1,476 @@
+{
+  "title": "ТЕСТ: все вопросы в одном раунде",
+  "rounds": [
+    {
+      "name": "Тестовый раунд",
+      "categories": [
+        {
+          "name": "Бренды средних веков",
+          "questions": [
+            {
+              "value": 100,
+              "text": "Какой современный бренд скрывается за этим гербом?",
+              "answer": "Mercedes-Benz",
+              "image": "/media/party-media/brand-mercedes.jpg"
+            },
+            {
+              "value": 200,
+              "text": "Какой современный бренд скрывается за этим гербом?",
+              "answer": "KFC",
+              "image": "/media/party-media/brand-kfc.jpg"
+            },
+            {
+              "value": 300,
+              "text": "Какой современный бренд скрывается за этим гербом?",
+              "answer": "Adidas",
+              "image": "/media/party-media/brand-adidas.jpg"
+            },
+            {
+              "value": 400,
+              "text": "Какой современный бренд скрывается за этим гербом?",
+              "answer": "Polo Ralph Lauren",
+              "image": "/media/party-media/brand-polo.jpg"
+            },
+            {
+              "value": 500,
+              "text": "Какой современный бренд скрывается за этим гербом?",
+              "answer": "Rolex",
+              "image": "/media/party-media/brand-rolex.jpg"
+            }
+          ]
+        },
+        {
+          "name": "Поп-эзия",
+          "questions": [
+            {
+              "value": 100,
+              "text": "Да, это верно, но подумай сама,\nсегодня вторник, значит, он — это я,\nи я тебе звоню —\nposition number two.",
+              "answer": "Кай Метов — «Position №2»"
+            },
+            {
+              "value": 200,
+              "text": "На квадрате пола — тысяча ошалелых ног,\nи лучом проколот твой загорелый бок.\nПесню «Красных перцев» кто-то поставит под конец,\nэто играет сердце с дырками для колец.",
+              "answer": "Филипп Киркоров — «Огонь и вода»"
+            },
+            {
+              "value": 300,
+              "text": "Иду по стеклам босиком,\nпродляя стену в бесконечность,\nа ночь становится песком\nи тихо падает на плечи.",
+              "answer": "Группа «Пропаганда»"
+            }
+          ]
+        },
+        {
+          "name": "В молодости",
+          "questions": [
+            {
+              "value": 100,
+              "text": "Кто это?",
+              "answer": "Сэмюэл Л. Джексон",
+              "image": "/media/party-media/young-jackson-q.jpg",
+              "answerImage": "/media/party-media/young-jackson-a.jpg"
+            },
+            {
+              "value": 200,
+              "text": "Кто это?",
+              "answer": "Фредди Меркьюри",
+              "image": "/media/party-media/young-mercury-q.jpg",
+              "answerImage": "/media/party-media/young-mercury-a.jpg"
+            },
+            {
+              "value": 300,
+              "text": "Кто это?",
+              "answer": "Уиллем Дефо",
+              "image": "/media/party-media/young-dafoe-q.jpg",
+              "answerImage": "/media/party-media/young-dafoe-a.jpg"
+            },
+            {
+              "value": 400,
+              "text": "Кто это?",
+              "answer": "Билл Мюррей",
+              "image": "/media/party-media/young-murray-q.jpg",
+              "answerImage": "/media/party-media/young-murray-a.jpg"
+            },
+            {
+              "value": 500,
+              "text": "Назовите российского певца",
+              "answer": "Михаил Горшенёв (Горшок)",
+              "image": "/media/party-media/young-gorshok-q.jpg",
+              "answerImage": "/media/party-media/young-gorshok-a.jpg"
+            },
+            {
+              "value": 600,
+              "text": "Назовите российского певца",
+              "answer": "Борис Моисеев",
+              "image": "/media/party-media/young-moiseev-q.jpg",
+              "answerImage": "/media/party-media/young-moiseev-a.jpg"
+            }
+          ]
+        },
+        {
+          "name": "Назовите блюдо",
+          "questions": [
+            {
+              "value": 100,
+              "text": "Популярное венгерское блюдо — нечто среднее между супом и рагу, очень густой консистенции. Существует немало вариантов его приготовления.",
+              "answer": "Гуляш"
+            },
+            {
+              "value": 200,
+              "text": "Традиционное овощное блюдо провансальской кухни из перца, баклажанов и кабачков, во многом похожее на венгерское лечо.",
+              "answer": "Рататуй"
+            },
+            {
+              "value": 300,
+              "text": "Натирание картофеля и лука, а затем обжаривание их в масле — так белорусы традиционно готовят это блюдо. Обычно подаётся со сметаной.",
+              "answer": "Драники"
+            },
+            {
+              "value": 400,
+              "text": "Блюдо грузинской кухни, национальное мучное изделие: булка с начинкой из сыра и яйца.",
+              "answer": "Хачапури (по-аджарски)"
+            },
+            {
+              "value": 500,
+              "text": "Назовите блюдо",
+              "answer": "Бешбармак",
+              "image": "/media/party-media/dish-beshbarmak.jpg"
+            }
+          ]
+        },
+        {
+          "name": "Школьная программа",
+          "questions": [
+            {
+              "value": 100,
+              "text": "Какой учёный, если верить легенде, сжёг корабли римлян с помощью зеркал? Дело было во время осады Сиракуз.",
+              "answer": "Архимед"
+            },
+            {
+              "value": 200,
+              "text": "Притяжение всех тел друг к другу называется …",
+              "answer": "Всемирное тяготение (гравитация)"
+            },
+            {
+              "value": 300,
+              "text": "Назовите прибор для изучения небесных тел.",
+              "answer": "Телескоп"
+            },
+            {
+              "value": 400,
+              "text": "Сколько будет 80 : 0,5?",
+              "answer": "160"
+            },
+            {
+              "value": 500,
+              "text": "В каком году закончилась Первая мировая война?",
+              "answer": "1918"
+            },
+            {
+              "value": 600,
+              "text": "Химия: как называется химический элемент, который обозначается в таблице Менделеева «As»?",
+              "answer": "Мышьяк"
+            }
+          ]
+        },
+        {
+          "name": "Допреальность",
+          "questions": [
+            {
+              "value": 200,
+              "text": "Что добавили на картинку?",
+              "answer": "Ручку зонтика",
+              "image": "/media/party-media/addreal-umbrella-q.jpg",
+              "answerImage": "/media/party-media/addreal-umbrella-a.jpg"
+            },
+            {
+              "value": 400,
+              "text": "Что добавили на картинку?",
+              "answer": "Дрель (небоскрёб — это сверло)",
+              "image": "/media/party-media/addreal-drill-q.jpg",
+              "answerImage": "/media/party-media/addreal-drill-a.jpg"
+            },
+            {
+              "value": 600,
+              "text": "Что добавили на картинку?",
+              "answer": "Цоколь лампочки",
+              "image": "/media/party-media/addreal-bulb-q.jpg",
+              "answerImage": "/media/party-media/addreal-bulb-a.jpg"
+            },
+            {
+              "value": 800,
+              "text": "Что добавили на картинку?",
+              "answer": "Точилку (лестница — это стружка карандаша)",
+              "image": "/media/party-media/addreal-sharpener-q.jpg",
+              "answerImage": "/media/party-media/addreal-sharpener-a.jpg"
+            },
+            {
+              "value": 1000,
+              "text": "Что добавили на картинку?",
+              "answer": "Катушку спиннинга",
+              "image": "/media/party-media/addreal-reel-q.jpg",
+              "answerImage": "/media/party-media/addreal-reel-a.jpg"
+            }
+          ]
+        },
+        {
+          "name": "Называлось раньше",
+          "questions": [
+            {
+              "value": 200,
+              "text": "Назовите современное название страны: это островное государство со времён португальского вторжения и до 1972 года в европейских языках называлось Цейлон.",
+              "answer": "Шри-Ланка"
+            },
+            {
+              "value": 400,
+              "text": "Назовите современное название города: Константинополь.",
+              "answer": "Стамбул"
+            },
+            {
+              "value": 600,
+              "text": "Назовите современное название страны: до 1939 года она называлась Сиам.",
+              "answer": "Таиланд"
+            },
+            {
+              "value": 800,
+              "text": "Назовите современное название страны: до 1935 года в Европе её называли Персией.",
+              "answer": "Иран"
+            },
+            {
+              "value": 1000,
+              "text": "Назовите современное название города: до 1946 года он назывался Кёнигсберг.",
+              "answer": "Калининград"
+            },
+            {
+              "value": 1200,
+              "text": "Назовите современное название города: до 1664 года он назывался Новый Амстердам.",
+              "answer": "Нью-Йорк"
+            },
+            {
+              "value": 1400,
+              "text": "Назовите современное название столицы: до 1925 года она называлась Кристиания.",
+              "answer": "Осло"
+            }
+          ]
+        },
+        {
+          "name": "Чей был город",
+          "questions": [
+            {
+              "value": 200,
+              "text": "Хельсинки, 1809–1917 годы.\nКакой стране принадлежал город?",
+              "answer": "Российской империи"
+            },
+            {
+              "value": 400,
+              "text": "Вильнюс, 1922–1939 годы.\nКакой стране принадлежал город?",
+              "answer": "Польше"
+            },
+            {
+              "value": 600,
+              "text": "Рига, 1621–1710 годы.\nКакой стране принадлежал город?",
+              "answer": "Швеции"
+            },
+            {
+              "value": 800,
+              "text": "Венеция, 1815–1866 годы.\nКакой стране принадлежал город?",
+              "answer": "Австрийской империи"
+            },
+            {
+              "value": 1000,
+              "text": "Брюссель, 1556–1714 годы.\nКакой стране принадлежал город?",
+              "answer": "Испании"
+            },
+            {
+              "value": 1200,
+              "text": "Белград, 1718–1739 годы.\nКакой стране принадлежал город?",
+              "answer": "Австрии"
+            }
+          ]
+        },
+        {
+          "name": "Лапы убрал",
+          "questions": [
+            {
+              "value": 200,
+              "text": "Чья это лапка?",
+              "answer": "Крокодила",
+              "image": "/media/party-media/paw-crocodile.jpg"
+            },
+            {
+              "value": 400,
+              "text": "Чья это лапка?",
+              "answer": "Верблюда",
+              "image": "/media/party-media/paw-camel.jpg"
+            },
+            {
+              "value": 600,
+              "text": "Чья это лапка?",
+              "answer": "Кенгуру",
+              "image": "/media/party-media/paw-kangaroo.jpg"
+            },
+            {
+              "value": 800,
+              "text": "Чья это лапка?",
+              "answer": "Крота",
+              "image": "/media/party-media/paw-mole.jpg"
+            },
+            {
+              "value": 1000,
+              "text": "Чья это лапка?",
+              "answer": "Тарантула",
+              "image": "/media/party-media/paw-tarantula.jpg"
+            }
+          ]
+        },
+        {
+          "name": "Музыка из Никелодеон",
+          "questions": [
+            {
+              "value": 200,
+              "text": "Заставка какого мультфильма?",
+              "answer": "Губка Боб Квадратные Штаны",
+              "audio": "/media/party-media/nick-spongebob.mp3"
+            },
+            {
+              "value": 400,
+              "text": "Заставка какого мультфильма?",
+              "answer": "Ох уж эти детки (Rugrats)",
+              "audio": "/media/party-media/nick-rugrats.mp3"
+            },
+            {
+              "value": 600,
+              "text": "Заставка какого мультфильма?",
+              "answer": "Котопёс (CatDog)",
+              "audio": "/media/party-media/nick-catdog.mp3"
+            },
+            {
+              "value": 800,
+              "text": "Заставка какого мультфильма?",
+              "answer": "Новая жизнь Рокко",
+              "audio": "/media/party-media/nick-rocko.mp3"
+            },
+            {
+              "value": 1000,
+              "text": "Заставка какого мультфильма?",
+              "answer": "Ааах!!! Настоящие монстры",
+              "audio": "/media/party-media/nick-monsters.mp3"
+            },
+            {
+              "value": 1200,
+              "text": "Заставка какого мультфильма?",
+              "answer": "Крутые бобры",
+              "audio": "/media/party-media/nick-beavers.mp3"
+            }
+          ]
+        },
+        {
+          "name": "Анаграммы: города Латвии",
+          "questions": [
+            {
+              "value": 200,
+              "text": "ИГРА",
+              "answer": "Рига"
+            },
+            {
+              "value": 400,
+              "text": "АГА, ЛЕВ",
+              "answer": "Елгава"
+            },
+            {
+              "value": 600,
+              "text": "ДОМА НА",
+              "answer": "Мадона"
+            },
+            {
+              "value": 800,
+              "text": "МИЛА ВЕРА",
+              "answer": "Валмиера"
+            },
+            {
+              "value": 1000,
+              "text": "ЛАСТЫ СУРКА",
+              "answer": "Саулкрасты"
+            }
+          ]
+        },
+        {
+          "name": "В какой стране Серёжа",
+          "questions": [
+            {
+              "value": 200,
+              "text": "В какой стране Серёжа?",
+              "answer": "Япония",
+              "image": "/media/party-media/serezha-yaponiya-q.jpg",
+              "answerImage": "/media/party-media/serezha-yaponiya-a.jpg"
+            },
+            {
+              "value": 400,
+              "text": "В какой стране Серёжа?",
+              "answer": "Греция",
+              "image": "/media/party-media/serezha-gretsiya-q.jpg",
+              "answerImage": "/media/party-media/serezha-gretsiya-a.jpg"
+            },
+            {
+              "value": 600,
+              "text": "В какой стране Серёжа?",
+              "answer": "Латвия",
+              "image": "/media/party-media/serezha-latviya-q.jpg",
+              "answerImage": "/media/party-media/serezha-latviya-a.jpg"
+            },
+            {
+              "value": 800,
+              "text": "В какой стране Серёжа?",
+              "answer": "Казахстан",
+              "image": "/media/party-media/serezha-kazakhstan-q.jpg",
+              "answerImage": "/media/party-media/serezha-kazakhstan-a.jpg"
+            },
+            {
+              "value": 1000,
+              "text": "В какой стране Серёжа?",
+              "answer": "Монако",
+              "image": "/media/party-media/serezha-monako-q.jpg",
+              "answerImage": "/media/party-media/serezha-monako-a.jpg"
+            },
+            {
+              "value": 1200,
+              "text": "В какой стране Серёжа?",
+              "answer": "Германия",
+              "image": "/media/party-media/serezha-germaniya-q.jpg",
+              "answerImage": "/media/party-media/serezha-germaniya-a.jpg"
+            }
+          ]
+        },
+        {
+          "name": "Отмена",
+          "questions": [
+            {
+              "value": 200,
+              "text": "Этого актёра отменили за пощёчину комику на сцене за шутку о жене. Через полчаса он получил главную награду вечера.",
+              "answer": "Уилл Смит"
+            },
+            {
+              "value": 400,
+              "text": "Этого актёра уволили из «Фантастических тварей» после обвинений бывшей жены. Потом он отсудил у неё компенсацию в процессе, который смотрел весь интернет.",
+              "answer": "Джонни Депп"
+            },
+            {
+              "value": 600,
+              "text": "Этого рэпера отменили за футболку «White Lives Matter» на показе мод и антисемитские заявления, после которых спортивный бренд разорвал с ним контракт на кроссовки.",
+              "answer": "Канье Уэст"
+            },
+            {
+              "value": 800,
+              "text": "Этого актёра отменили после того, как в процессе съёмок вестерна револьвер у него в руках выстрелил и погибла оператор.",
+              "answer": "Алек Болдуин"
+            },
+            {
+              "value": 1000,
+              "text": "Этого ютубера отменили за то, что он заплатил двум фрилансерам, чтобы те на камеру держали антисемитский плакат. Disney после этого разорвал с ним контракт.",
+              "answer": "PewDiePie"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

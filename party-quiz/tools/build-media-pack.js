@@ -400,6 +400,11 @@ async function makeVideos(browser) {
   pack.rounds.forEach((r) => r.categories.forEach((c) => c.questions.forEach((q) => ['image', 'audio', 'video', 'answerImage', 'answerAudio'].forEach((k) => { if (q[k]) used.add(path.basename(q[k])); }))));
   for (const f of fs.readdirSync(OUT)) if (!used.has(f)) fs.rmSync(path.join(OUT, f));
   fs.writeFileSync(path.join(ROOT, 'packs', SLUG + '.json'), JSON.stringify(pack, null, 2));
+  // тестовый пак для проверки: один раунд со всеми рубриками (медиа общие с основным паком)
+  const test = { title: 'ТЕСТ: все вопросы в одном раунде', rounds: [
+    { name: 'Тестовый раунд', categories: [].concat(...pack.rounds.map((r) => r.categories)) },
+  ] };
+  fs.writeFileSync(path.join(ROOT, 'packs', SLUG + '-test.json'), JSON.stringify(test, null, 2));
   fs.rmSync(TMP, { recursive: true, force: true });
   console.log('Готово: packs/' + SLUG + '.json');
 })();

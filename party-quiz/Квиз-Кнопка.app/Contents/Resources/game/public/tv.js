@@ -78,19 +78,21 @@
   }
 
   function renderBoard() {
-    var b = S.board, rows = 0, i, k, h;
-    for (i = 0; i < b.length; i++) rows = Math.max(rows, b[i].q.length);
-    h = '<div class="roundname">' + esc(S.roundName) + (S.roundDone ? ' — завершён' : '') + '</div><table class="board">';
-    h += '<tr style="height:16%">';
-    // много тем — уменьшаем шрифт заголовков, чтобы длинные слова не вылезали за плашку
-    var catFs = b.length > 6 ? ' style="font-size:' + (11 / b.length).toFixed(2) + 'vw"' : '';
-    for (i = 0; i < b.length; i++) h += '<td class="cat"' + catFs + '>' + esc(b[i].name) + '</td>';
-    h += '</tr>';
-    for (k = 0; k < rows; k++) {
-      h += '<tr>';
-      for (i = 0; i < b.length; i++) {
+    // как в «Своей игре»: каждая рубрика — строка, цены идут вправо
+    var b = S.board, cols = 0, i, k, h;
+    for (i = 0; i < b.length; i++) cols = Math.max(cols, b[i].q.length);
+    var rowH = 86 / Math.max(b.length, 1);                       // высота строки в vh
+    var valFs = Math.min(5, rowH * 0.55).toFixed(2) + 'vh';
+    var catFs = Math.min(2.8, rowH * 0.3).toFixed(2) + 'vh';
+    h = '<div class="roundname">' + esc(S.roundName) + (S.roundDone ? ' — завершён' : '') + '</div><table class="board rows">';
+    h += '<colgroup><col style="width:28%">';
+    for (k = 0; k < cols; k++) h += '<col>';
+    h += '</colgroup>';
+    for (i = 0; i < b.length; i++) {
+      h += '<tr><td class="cat" style="font-size:' + catFs + '">' + esc(b[i].name) + '</td>';
+      for (k = 0; k < cols; k++) {
         var q = b[i].q[k];
-        h += q ? '<td class="' + (q.used ? 'used' : '') + '">' + q.value + '</td>' : '<td class="used"></td>';
+        h += q ? '<td class="' + (q.used ? 'used' : '') + '" style="font-size:' + valFs + '">' + q.value + '</td>' : '<td class="empty"></td>';
       }
       h += '</tr>';
     }

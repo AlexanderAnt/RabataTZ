@@ -113,3 +113,8 @@ body.preview #conn { display: none !important; }
   font-size: 2.6vh; font-weight: 800; padding: 1vh 2vw; border-radius: 1.2vh; z-index: 4; cursor: pointer; }
 
 .ansimg { display: block; margin: 1.5vh auto 0; max-height: 50vh; -webkit-animation: pop .4s ease-out; animation: pop .4s ease-out; }
+
+/* табло строками: рубрика слева, цены вправо */
+table.board.rows { border-spacing: .5vw .6vh; }
+table.board.rows td.cat { text-align: left; padding: 0 1.2vw; }
+table.board td.empty { background: transparent; box-shadow: none; }

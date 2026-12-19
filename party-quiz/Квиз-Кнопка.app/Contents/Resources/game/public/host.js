@@ -59,6 +59,34 @@
       o.querySelector('button').onclick = () => o.remove();
     }, 180000);
   }
+  function hideUpdating() { clearTimeout(updWait); const o = $('updating'); if (o) o.remove(); }
+  function banner(msg, ms) {
+    let b = $('updbanner');
+    if (!b) { b = document.createElement('div'); b.id = 'updbanner'; document.body.appendChild(b); b.onclick = () => b.remove(); }
+    b.innerHTML = msg;
+    clearTimeout(banner.t);
+    if (ms) banner.t = setTimeout(() => b.remove(), ms);
+  }
+  const mb = (n) => (n / 1048576).toFixed(1).replace('.', ',');
+  // ход обновления: игра сама проверяет его при запуске и по кнопке «Обновить игру»
+  let lastUpd = 'idle';
+  function renderUpdate() {
+    const u = S.update || { state: 'idle' };
+    if (u.state === 'checking') {
+      if (u.auto) banner('⟳ Проверяю обновления…'); else showUpdating('Проверяю обновления…');
+    } else if (u.state === 'downloading') {
+      const b = $('updbanner'); if (b) b.remove();
+      showUpdating('Скачиваю обновление игры…<br><small>' + (u.filesTotal ? u.files + ' из ' + u.filesTotal + ' файлов · ' + mb(u.bytes) + ' из ' + mb(u.bytesTotal) + ' МБ' : 'смотрю, что изменилось') +
+        '</small><br><small>Потом игра перезапустится сама. Счёт и игроки сохранятся.</small>');
+    } else if (u.state === 'restarting') {
+      showUpdating('Перезапускаю игру с новой версией…');
+    } else if (u.state !== lastUpd) {
+      hideUpdating();
+      if (u.state === 'latest') banner('✓ У вас последняя версия игры', u.auto ? 3000 : 4000);
+      else if (u.state === 'error') banner('⚠ ' + esc(u.msg || 'Не удалось обновиться') + ' <small>(нажмите, чтобы скрыть)</small>', u.auto ? 8000 : 0);
+    }
+    lastUpd = u.state;
+  }
   function showLogin() { $('main').classList.add('hidden'); $('login').classList.remove('hidden'); }
 
   // ------------------------------------------------------------ отрисовка
@@ -70,6 +98,7 @@
     $('hdr').innerHTML = esc(S.title) + '<small>' + esc(S.roundName) + ' · ' + phaseName + '</small>';
     $('undoBtn').disabled = !S.canUndo;
     $('update').classList.toggle('hidden', !(isLocal && S.canUpdate));
+    renderUpdate();
     $('panel').innerHTML = panelHtml();
     renderPlayers();
     if (!settingsFilled) fillSettings();
@@ -269,10 +298,8 @@
   });
   $('update').addEventListener('click', async () => {
     if (!confirm('Скачать новую версию и перезапустить игру? Счёт и игроки сохранятся, телефоны переподключатся сами.')) return;
-    toast('Проверяю обновления…');
-    const d = await act('update');
-    if (d.latest) toast('У вас уже последняя версия');
-    else { closeSettings(); showUpdating('Скачиваю обновление…<br><small>Игра перезапустится сама, обычно это меньше минуты.</small>'); }
+    closeSettings();
+    await act('update');
   });
   $('keychain').addEventListener('click', async () => {
     const ssid = $('s_wifiSsid').value.trim();

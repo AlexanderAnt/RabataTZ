@@ -302,12 +302,24 @@
   // ------------------------------------------------------------ связь
   var prevPhase = null, prevState = null;
   var frozenUntil = {}, frozenTimer = null;
+  // обновление игры: пока качаем и перезапускаемся — показываем на телевизоре, что происходит
+  var $upd = document.createElement('div');
+  $upd.id = 'updbox'; $upd.className = 'hidden';
+  document.getElementById('app').appendChild($upd);
+  function renderUpdate(u) {
+    var s = u && u.state, h = '';
+    if (s === 'downloading') h = 'Обновляем игру…<small>' + (u.filesTotal ? Math.round(100 * (u.bytesTotal ? u.bytes / u.bytesTotal : u.files / u.filesTotal)) + '%' : '') + '</small>';
+    else if (s === 'restarting') h = 'Перезапускаем игру…<small>секунду</small>';
+    $upd.className = h ? '' : 'hidden';
+    if (h) $upd.innerHTML = '<div>' + h + '</div>';
+  }
   function onState(data) {
     var st = data.current ? data.current.state : null;
     if (prevPhase !== 'question' && data.phase === 'question') sounds.open();
     if (prevState !== 'armed' && st === 'armed' && data.phase === 'question') tone(1200, 0.08, 'sine', 0, 0.2);
     prevPhase = data.phase; prevState = st;
     S = data;
+    renderUpdate(data.update);
     // заморозка: подсвечиваем игрока, пока его кнопка не оттает
     frozenUntil = {};
     clearTimeout(frozenTimer);

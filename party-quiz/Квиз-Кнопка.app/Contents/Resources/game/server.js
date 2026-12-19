@@ -17,8 +17,8 @@ const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
 const { execSync, execFile, spawn } = require('child_process');
-const https = require('https');
 const qrcode = require('./lib/qrcode.js');
+const updater = require('./lib/updater.js');
 const siq = require('./lib/siq.js');
 
 qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
@@ -38,6 +38,10 @@ const LAUNCHER = (() => {
 const UPDATE_REPO = process.env.KK_REPO || 'AlexanderAnt/RabataTZ';
 const UPDATE_BRANCHES = (process.env.KK_BRANCHES || 'ccr-eb3c432a-afe15u master').split(/\s+/).filter(Boolean);
 let restarting = 0; // время нажатия «Обновить»: при выключении шлём клиентам «перезапуск», а не «игра выключена»
+// папка приложения в ~/Library/Application Support: data/ (KK_DATA) и game/ (скачанная версия)
+const SUP = process.env.KK_DATA ? path.dirname(process.env.KK_DATA) : '';
+// обновление: state = idle | checking | latest | downloading | restarting | error
+let upd = { state: 'idle' };
 const PUB = path.join(ROOT, 'public');
 const PACKS = path.join(ROOT, 'packs');                 // встроенные паки
 // KK_DATA задаёт приложение для macOS: настройки, счёт и загруженные паки живут в папке пользователя
@@ -541,6 +545,7 @@ function publicView(role) {
     },
   };
   v.ver = VERSION;
+  if (role !== 'player') v.update = upd;
   if (role === 'host') v.join.pin = settings.pin;
   if (role === 'host') {
     v.settings = Object.assign({}, settings);
@@ -548,7 +553,7 @@ function publicView(role) {
     v.packs = listPacks();
     v.canUndo = history.length > 0;
     v.tvBlocked = tvBlocked;
-    v.canUpdate = !!LAUNCHER;
+    v.canUpdate = !!(LAUNCHER && SUP);
     const nm = (id) => (player(id) || {}).name || '?';
     v.freezes = game.freezes.map(f => ({ by: nm(f.by), target: nm(f.target), cost: f.cost, when: !f.qk ? 'следующий вопрос' : (f.qk === curKey() && game.current && !game.current.armedAt ? 'этот вопрос' : 'сработала') }));
     v.freezeCost = freezeCost();
@@ -755,15 +760,9 @@ const server = http.createServer(async (req, res) => {
       }
       if (body.action === 'update') {
         if (!local) return json(res, 403, { error: 'Обновить можно только с компьютера, где запущена игра' });
-        if (!LAUNCHER) return json(res, 400, { error: 'Обновление работает только в приложении «Квиз-Кнопка» для Mac' });
-        return latestSha().then((sha) => {
-          if (sha === VERSION) return json(res, 200, { ok: true, latest: true });
-          restarting = Date.now();
-          const env = Object.assign({}, process.env, { KK_UPDATE: '1', KK_NO_OPEN: '1' });
-          spawn('/bin/bash', [LAUNCHER], { env, stdio: 'ignore', detached: true }).unref();
-          console.log('  Обновление: скачиваю ' + sha.slice(0, 7));
-          json(res, 200, { ok: true, updating: true });
-        }, () => json(res, 502, { error: 'Не удалось связаться с GitHub — проверьте интернет' }));
+        if (!LAUNCHER || !SUP) return json(res, 400, { error: 'Обновление работает только в приложении «Квиз-Кнопка» для Mac' });
+        runUpdate(false);
+        return json(res, 200, { ok: true });
       }
       if (body.action === 'keychain') {
         // macOS покажет системное окно с запросом пароля администратора / Touch ID
@@ -786,18 +785,52 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-// Последний коммит игры на GitHub (первая ветка из списка, где он есть) — как в лаунчере
-function latestSha() {
-  const one = (br) => new Promise((resolve, reject) => {
-    const r = https.get({ host: 'api.github.com', path: '/repos/' + UPDATE_REPO + '/commits/' + encodeURIComponent(br),
-      headers: { 'User-Agent': 'kviz-knopka', Accept: 'application/vnd.github.sha' }, timeout: 8000 }, (res) => {
-      let d = ''; res.on('data', (c) => { d += c; });
-      res.on('end', () => (res.statusCode === 200 && /^[0-9a-f]{40}$/.test(d.trim()) ? resolve(d.trim()) : reject(new Error('no sha'))));
-    });
-    r.on('timeout', () => r.destroy(new Error('timeout')));
-    r.on('error', reject);
-  });
-  return UPDATE_BRANCHES.reduce((p, br) => p.catch(() => one(br)), Promise.reject(new Error('start')));
+// ---------------------------------------------------------------- обновление игры
+// Качаем только изменившиеся файлы (lib/updater.js), ставим в SUP/game и просим лаунчер перезапустить игру.
+// Ведущий и ТВ видят ход обновления; после перезапуска все страницы перезагружаются сами.
+let updBroadcastAt = 0;
+function setUpd(u, force) {
+  upd = u;
+  const now = Date.now();
+  if (force || now - updBroadcastAt > 400) { updBroadcastAt = now; broadcast(); }
+}
+async function runUpdate(auto) {
+  if (['checking', 'downloading', 'restarting'].includes(upd.state)) return;
+  setUpd({ state: 'checking', auto }, true);
+  let sha;
+  try {
+    sha = await updater.latest(UPDATE_REPO, UPDATE_BRANCHES);
+  } catch (e) {
+    console.log('  Обновление: не удалось проверить — ' + e.message);
+    return setUpd({ state: 'error', auto, msg: 'Нет связи с GitHub — играем на текущей версии' }, true);
+  }
+  if (sha === VERSION) return setUpd({ state: 'latest', auto }, true);
+  console.log('  Обновление: скачиваю ' + sha.slice(0, 7));
+  try {
+    const dir = path.join(SUP, 'game.new');
+    await updater.build({ repo: UPDATE_REPO, sha, from: ROOT, to: dir,
+      onProgress: (p) => setUpd(Object.assign({ state: 'downloading', auto }, p), p.files === p.filesTotal) });
+    updater.install(SUP, dir, sha);
+  } catch (e) {
+    console.log('  Обновление: ошибка — ' + e.message);
+    return setUpd({ state: 'error', auto, msg: 'Не удалось скачать обновление: ' + e.message }, true);
+  }
+  // лаунчер увидит новую версию, выключит эту (счёт сохранится) и запустит новую без новых окон
+  restarting = Date.now();
+  setUpd({ state: 'restarting', auto }, true);
+  const env = Object.assign({}, process.env, { KK_UPDATE: '1', KK_NO_OPEN: '1', KK_LAUNCHER: LAUNCHER });
+  const child = spawn('/bin/bash', [LAUNCHER], { env, stdio: 'ignore', detached: true });
+  child.on('exit', (code) => { if (code) setUpd({ state: 'error', msg: 'Не удалось перезапустить игру — закройте и откройте приложение' }, true); });
+  child.unref();
+}
+// Старый лаунчер внутри .app при каждом запуске качал весь репозиторий и молчал. Меняем его на новый из скачанной версии.
+function refreshLauncher() {
+  const fresh = path.join(ROOT, 'tools', 'mac', 'launcher.sh');
+  if (!LAUNCHER || !fs.existsSync(fresh)) return;
+  try {
+    const a = fs.readFileSync(fresh), b = fs.readFileSync(LAUNCHER);
+    if (!a.equals(b)) { fs.writeFileSync(LAUNCHER, a); fs.chmodSync(LAUNCHER, 0o755); console.log('  Лаунчер приложения обновлён'); }
+  } catch (e) { console.log('  Не удалось обновить лаунчер: ' + e.message); }
 }
 
 // Если порт занят другой программой — пробуем следующие
@@ -823,6 +856,11 @@ server.on('listening', () => {
     try { spawn('caffeinate', ['-dis', '-w', String(process.pid)], { stdio: 'ignore', detached: true }).unref(); } catch (e) { /* */ }
     // после «Обновить» старые окна сами переподключатся и перезагрузятся — новые не открываем
     if (process.argv.indexOf('--no-open') < 0 && !process.env.KK_NO_OPEN) openWindows();
+  }
+  // Mac-приложение: сразу после запуска проверяем обновление (окна уже открыты — ведущий и ТВ видят, что происходит)
+  if (LAUNCHER && SUP) {
+    refreshLauncher();
+    setTimeout(() => runUpdate(true), process.env.KK_UPDATE ? 0 : 2500);
   }
 });
 

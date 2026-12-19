@@ -59,44 +59,9 @@ if [ -z "$NODE" ]; then
   rm -rf "$tmp"
 fi
 
-# 3½. Обновление: берём свежую версию игры из репозитория на GitHub.
-#     Нет интернета или GitHub недоступен — тихо играем на последней скачанной (или встроенной) версии.
-REPO="AlexanderAnt/RabataTZ"
-BRANCHES="ccr-eb3c432a-afe15u master"   # первая ветка, где есть party-quiz/server.js
-update_game() {
-  local br sha cur tmp dir
-  cur="$(cat "$SUP/game.sha" 2>/dev/null)"
-  for br in $BRANCHES; do
-    sha="$(curl -fsSL -m 6 -H 'Accept: application/vnd.github.sha' "https://api.github.com/repos/$REPO/commits/$br" 2>/dev/null)"
-    [ ${#sha} -eq 40 ] || continue
-    if [ "$sha" = "$cur" ] && [ -f "$SUP/game/server.js" ] && [ -f "$SUP/game/.version" ]; then return 0; fi
-    notify "Скачиваю обновление игры…"
-    tmp="$(mktemp -d)"
-    if curl -fsSL -m 300 "https://codeload.github.com/$REPO/tar.gz/$sha" -o "$tmp/repo.tgz" && tar -xzf "$tmp/repo.tgz" -C "$tmp" 2>/dev/null; then
-      dir="$(ls -d "$tmp"/*/party-quiz 2>/dev/null | head -1)"
-      if [ -n "$dir" ] && [ -f "$dir/server.js" ] && "$NODE" --check "$dir/server.js" 2>/dev/null; then
-        rm -rf "$dir/"*.app "$SUP/game.old"
-        [ -d "$SUP/game" ] && mv "$SUP/game" "$SUP/game.old"
-        echo "$sha" > "$dir/.version"
-        mv "$dir" "$SUP/game" && echo "$sha" > "$SUP/game.sha"
-        rm -rf "$SUP/game.old" "$tmp"
-        echo "$(date) обновлено до $br@${sha:0:7}" >> "$LOG"
-        notify "Игра обновлена"
-        return 0
-      fi
-    fi
-    rm -rf "$tmp"
-    echo "$(date) не удалось обновиться с $br@${sha:0:7}" >> "$LOG"
-    return 1
-  done
-}
-if [ -n "$KK_UPDATE" ]; then
-  # запущено кнопкой «Обновить» из окна ведущего: не скачалось — ничего не трогаем
-  update_game || { notify "Не удалось скачать обновление"; exit 1; }
-else
-  update_game
-fi
-if [ -f "$SUP/game/server.js" ]; then GAME="$SUP/game"; fi
+# 3½. Какую версию игры запускать: скачанное обновление (если оно новое, с модулем обновления) или встроенную.
+#     Обновления игра проверяет и скачивает сама уже после запуска — ведущий и ТВ видят прогресс.
+if [ -f "$SUP/game/server.js" ] && [ -f "$SUP/game/lib/updater.js" ]; then GAME="$SUP/game"; fi
 
 # 3¾. Игра уже работает? Та же версия — просто снова открываем окна ведущего и табло.
 #     Старая версия — выключаем её (настройки и счёт сохраняются) и запускаем свежую.

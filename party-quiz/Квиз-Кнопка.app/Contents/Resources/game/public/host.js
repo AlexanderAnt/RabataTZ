@@ -146,18 +146,22 @@
           (c.audio || c.video ? '<button class="replay" data-act="replay">↻ Повторить ' + (c.video ? 'видео' : 'музыку') + ' с начала <kbd class="desk">R</kbd></button>' : '') +
           '<div class="qans">Ответ: <b>' + esc(c.answer) + '</b></div>' +
           (S.tvBlocked ? '<div class="tvblocked">🔇 Браузер не даёт табло играть звук. Кликните один раз по окну табло — и нажмите «Повторить».</div>' : '');
+        const pauseBtn = '<button data-act="pause" style="width:100%;margin:8px 0" class="' + (c.paused ? 'primary' : '') + '">' +
+          (c.paused ? '▶ Продолжить время' : '⏸ Пауза (кнопки открыты, время стоит)') + ' <kbd class="desk">P</kbd></button>';
         if (c.state === 'answering') {
           const p = player(c.answeringId);
           h += '<div class="ansname" style="background:' + (p ? p.color : '#ffd740') + '">' + esc(p ? p.name : '?') + '</div>' +
             '<div class="judge"><button class="ok" data-judge="1">✓ Верно</button><button class="no" data-judge="0">✗ Неверно</button></div>' +
-            '<div class="row2"><button data-act="armNow">Сброс нажатия (без штрафа)</button><button data-act="reveal">Показать ответ</button></div>';
+            '<div class="row2"><button data-act="armNow">Сброс нажатия (без штрафа)</button><button data-act="reveal">Показать ответ</button></div>' +
+            (c.paused ? '<div class="note">⏸ Пауза: после неверного ответа время так и будет стоять</div>' : '');
         } else if (c.state === 'reading') {
           h += '<div class="state">Читайте вопрос… кнопки откроются через <span id="tmr"></span></div>' +
-            '<div class="row2"><button class="primary" data-act="armNow">Открыть кнопки сейчас</button><button data-act="reveal">Показать ответ</button></div>';
+            '<div class="row2"><button class="primary" data-act="armNow">Открыть кнопки сейчас</button><button data-act="reveal">Показать ответ</button></div>' + pauseBtn;
         } else {
           const w = c.lastWrongId && player(c.lastWrongId);
-          h += '<div class="state">' + (w ? esc(w.name) + ' — неверно. ' : '') + 'Ждём нажатия… <span id="tmr"></span></div>' +
-            '<button class="big" data-act="reveal">Никто не знает → показать ответ</button>';
+          h += '<div class="state">' + (w ? esc(w.name) + ' — неверно. ' : '') +
+            (c.paused ? '⏸ Пауза: жать можно, время стоит (осталось ' + Math.ceil(c.pausedMs / 1000) + ' с)' : 'Ждём нажатия… <span id="tmr"></span>') + '</div>' +
+            pauseBtn + '<button class="big" data-act="reveal">Никто не знает → показать ответ</button>';
         }
         return h;
       }
@@ -368,6 +372,7 @@
     const c = S.current;
     const k = e.code;
     if ((e.metaKey || e.ctrlKey) && k === 'KeyZ') { e.preventDefault(); act('undo'); return; }
+    if (k === 'KeyP' && !e.metaKey && !e.ctrlKey && S.phase === 'question') { e.preventDefault(); act('pause'); return; }
     if (k === 'KeyR' && !e.metaKey && !e.ctrlKey && c && (c.audio || c.video || c.answerAudio)) { e.preventDefault(); act('replay'); return; }
     if (S.phase === 'question' && c && c.state === 'answering') {
       if (k === 'Enter' || k === 'NumpadEnter') { e.preventDefault(); act('judge', { correct: true }); }

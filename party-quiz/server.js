@@ -272,7 +272,7 @@ function undo() {
   }
   if (game.phase === 'question' && game.current) {
     if (game.current.state === 'reading') startReading();
-    else if (game.current.state === 'armed') arm(settings.rearmWindow);
+    else if (game.current.state === 'armed') { if (game.current.paused) armPaused(); else arm(settings.rearmWindow); }
   }
   return true;
 }
@@ -295,8 +295,34 @@ function arm(sec) {
 }
 // Продолжить отсчёт с того места, где его остановило нажатие (но не меньше rearmWindow)
 function resume() {
-  const left = (game.current.leftMs || 0) / 1000;
+  const cur = game.current;
+  if (cur.paused) return armPaused(); // ведущий поставил паузу — после неверного ответа время так и стоит
+  const left = (cur.leftMs || 0) / 1000;
   arm(Math.max(left, settings.rearmWindow));
+}
+// Пауза: кнопки открыты (жать можно), но время вопроса не идёт — пока ведущий дочитывает длинный текст.
+// Остаток времени лежит в cur.leftMs.
+function armPaused() {
+  clearTimer();
+  const cur = game.current;
+  cur.state = 'armed';
+  if (!cur.armedAt) cur.armedAt = Date.now();
+  cur.answeringId = null;
+  cur.until = 0;
+}
+function togglePause() {
+  const cur = game.current;
+  if (!cur || game.phase !== 'question') throw new Error('Пауза — только во время вопроса');
+  if (!cur.paused) {
+    if (cur.state === 'reading') cur.leftMs = settings.answerWindow * 1000;
+    else if (cur.state === 'armed') cur.leftMs = Math.max(0, cur.until - Date.now());
+    // во время ответа время и так стоит (cur.leftMs уже сохранён)
+    cur.paused = true;
+    if (cur.state !== 'answering') armPaused();
+  } else {
+    cur.paused = false;
+    if (cur.state === 'armed') arm(Math.max((cur.leftMs || 0) / 1000, settings.rearmWindow));
+  }
 }
 function reveal(result) {
   clearTimer();
@@ -403,7 +429,7 @@ function buzz(p) {
   clearTimer();
   cur.state = 'answering';
   cur.answeringId = p.id;
-  cur.leftMs = Math.max(0, cur.until - Date.now()); // время на табло «замирает», пока игрок отвечает
+  if (!cur.paused) cur.leftMs = Math.max(0, cur.until - Date.now()); // время на табло «замирает», пока игрок отвечает
   cur.until = 0;
   emit('sound', { type: 'buzz', id: p.id });
   return { status: 'first' };
@@ -442,6 +468,7 @@ function hostAction(a, body) {
       else if (game.current && game.current.state === 'answering') resume();
       break;
     case 'judge': judge(!!body.correct); break;
+    case 'pause': togglePause(); break;
     case 'replay': emit('media', { cmd: 'replay' }); return;
     case 'reveal': if (game.current) { snapshot(); reveal('nobody'); } break;
     case 'board': clearTimer(); snapshot(); game.phase = 'board'; game.current = null; break;
@@ -514,6 +541,7 @@ function publicView(role) {
       state: cur.state, leftMs: cur.until ? Math.max(0, cur.until - Date.now()) : 0,
       totalMs: (cur.state === 'reading' ? settings.armDelay : Math.max(settings.answerWindow, settings.rearmWindow)) * 1000,
       answeringId: cur.answeringId, lastWrongId: cur.lastWrongId, locked: cur.locked,
+      paused: !!cur.paused, pausedMs: cur.paused ? (cur.leftMs || 0) : 0,
       result: cur.result, winnerId: cur.winnerId,
       // кто сейчас заморожен (кто заморозил — не показываем)
       frozen: game.players.map(p => ({ id: p.id, ms: frozenMs(p.id) })).filter(x => x.ms > 0),

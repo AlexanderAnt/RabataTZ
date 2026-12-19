@@ -111,7 +111,7 @@
       if (c.locked.includes(me.id)) { cls = 'locked'; label = 'МИМО'; hint = 'Вы уже отвечали на этот вопрос'; }
       else if (c.state === 'reading') { cls = 'wait'; label = 'ГОТОВЬСЯ'; hint = 'Кнопка откроется через пару секунд'; }
       else if (c.state === 'armed' && frozenUntil > Date.now()) { cls = 'frozen'; label = '❄'; hint = 'Вас заморозили! Кнопка сейчас оттает'; }
-      else if (c.state === 'armed') { cls = 'go'; label = 'ЖМИ!'; }
+      else if (c.state === 'armed') { cls = 'go'; label = 'ЖМИ!'; if (c.paused) hint = 'Ведущий дочитывает — время стоит'; }
       else if (c.state === 'answering') {
         if (c.answeringId === me.id) { cls = 'me'; label = 'ОТВЕЧАЙ!'; hint = 'Вы первый! Говорите ответ'; }
         else { const a = player(c.answeringId); label = 'ЖДЁМ'; hint = 'Отвечает ' + (a ? a.name : '…'); }

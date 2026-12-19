@@ -125,3 +125,6 @@ table.board td.empty { background: transparent; box-shadow: none; }
   text-align: center; font-size: 6vh; font-weight: 800; color: #ffd740; }
 #updbox small { display: block; font-size: 3.5vh; color: #fff; margin-top: 2vh; font-weight: 600; }
 #updbox.hidden { display: none; }
+
+.bar.paused i { background: #90a4ae; }
+.pausedline { margin-top: 1.2vh; font-size: 2.8vh; font-weight: 700; color: #b0bec5; letter-spacing: .1em; }

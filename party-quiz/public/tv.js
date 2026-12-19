@@ -108,7 +108,9 @@
     if (c.state === 'reading') {
       st = '<div class="status-text wait">ВНИМАНИЕ…</div><div class="bar wait"><i id="barfill"></i></div>';
     } else if (c.state === 'armed') {
-      st = '<div class="status-text go">ЖМИТЕ КНОПКУ!</div><div class="bar"><i id="barfill"></i></div>';
+      if (c.paused) st = '<div class="status-text go">ЖМИТЕ КНОПКУ!</div><div class="bar paused"><i style="width:' +
+        Math.round(100 * Math.min(1, c.pausedMs / Math.max(1, c.totalMs))) + '%"></i></div><div class="pausedline">⏸ Пауза — время стоит</div>';
+      else st = '<div class="status-text go">ЖМИТЕ КНОПКУ!</div><div class="bar"><i id="barfill"></i></div>';
       if (c.lastWrongId) st += '<div class="wrongline">' + esc(name(c.lastWrongId)) + ' — неверно</div>';
     } else if (c.state === 'answering') {
       var p = byId(c.answeringId);

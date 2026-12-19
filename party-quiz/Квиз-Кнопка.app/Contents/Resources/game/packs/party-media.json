@@ -183,43 +183,32 @@
           ]
         },
         {
-          "name": "Музыка из Никелодеон",
+          "name": "Анаграммы: города Латвии",
           "questions": [
             {
               "value": 100,
-              "text": "Заставка какого мультфильма?",
-              "answer": "Губка Боб Квадратные Штаны (SpongeBob SquarePants)",
-              "audio": "/media/party-media/nick-spongebob.mp3"
+              "text": "ИГРА",
+              "answer": "Рига"
             },
             {
               "value": 200,
-              "text": "Заставка какого мультфильма?",
-              "answer": "Ох уж эти детки (Rugrats)",
-              "audio": "/media/party-media/nick-rugrats.mp3"
+              "text": "АГА, ЛЕВ",
+              "answer": "Елгава"
             },
             {
               "value": 300,
-              "text": "Заставка какого мультфильма?",
-              "answer": "Котопёс (CatDog)",
-              "audio": "/media/party-media/nick-catdog.mp3"
+              "text": "ДОМА НА",
+              "answer": "Мадона"
             },
             {
               "value": 400,
-              "text": "Заставка какого мультфильма?",
-              "answer": "Крутые бобры (The Angry Beavers)",
-              "audio": "/media/party-media/nick-beavers.mp3"
+              "text": "МИЛА ВЕРА",
+              "answer": "Валмиера"
             },
             {
               "value": 500,
-              "text": "Заставка какого мультфильма?",
-              "answer": "Новая жизнь Рокко (Rocko’s Modern Life)",
-              "audio": "/media/party-media/nick-rocko.mp3"
-            },
-            {
-              "value": 600,
-              "text": "Заставка какого мультфильма?",
-              "answer": "Ааах!!! Настоящие монстры (Aaahh!!! Real Monsters)",
-              "audio": "/media/party-media/nick-monsters.mp3"
+              "text": "ЛАСТЫ СУРКА",
+              "answer": "Саулкрасты"
             }
           ]
         },
@@ -344,32 +333,43 @@
           ]
         },
         {
-          "name": "Анаграммы: города Латвии",
+          "name": "Музыка из Никелодеон",
           "questions": [
             {
               "value": 200,
-              "text": "ИГРА",
-              "answer": "Рига"
+              "text": "Заставка какого мультфильма?",
+              "answer": "Губка Боб Квадратные Штаны (SpongeBob SquarePants)",
+              "audio": "/media/party-media/nick-spongebob.mp3"
             },
             {
               "value": 400,
-              "text": "АГА, ЛЕВ",
-              "answer": "Елгава"
+              "text": "Заставка какого мультфильма?",
+              "answer": "Ох уж эти детки (Rugrats)",
+              "audio": "/media/party-media/nick-rugrats.mp3"
             },
             {
               "value": 600,
-              "text": "ДОМА НА",
-              "answer": "Мадона"
+              "text": "Заставка какого мультфильма?",
+              "answer": "Котопёс (CatDog)",
+              "audio": "/media/party-media/nick-catdog.mp3"
             },
             {
               "value": 800,
-              "text": "МИЛА ВЕРА",
-              "answer": "Валмиера"
+              "text": "Заставка какого мультфильма?",
+              "answer": "Крутые бобры (The Angry Beavers)",
+              "audio": "/media/party-media/nick-beavers.mp3"
             },
             {
               "value": 1000,
-              "text": "ЛАСТЫ СУРКА",
-              "answer": "Саулкрасты"
+              "text": "Заставка какого мультфильма?",
+              "answer": "Новая жизнь Рокко (Rocko’s Modern Life)",
+              "audio": "/media/party-media/nick-rocko.mp3"
+            },
+            {
+              "value": 1200,
+              "text": "Заставка какого мультфильма?",
+              "answer": "Ааах!!! Настоящие монстры (Aaahh!!! Real Monsters)",
+              "audio": "/media/party-media/nick-monsters.mp3"
             }
           ]
         },

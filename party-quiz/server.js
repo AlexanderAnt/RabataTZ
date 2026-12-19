@@ -76,11 +76,12 @@ const settings = Object.assign({
   wrongPenalty: true,    // минус за неверный ответ
   freezeOn: true,        // игроки могут за очки заморозить кнопку соперника
   freezeSec: 1,          // на сколько секунд позже откроется кнопка у замороженного
-  freezePerRound: 1,     // сколько заморозок можно купить за раунд
+  freezeLimit: 0,        // сколько заморозок игрок может купить за раунд (0 — без ограничений, лишь бы хватало очков)
   packFile: 'party-media.json',
   pin: process.env.HOST_PIN || String(1000 + Math.floor(Math.random() * 9000)),
 }, readJson(SETTINGS_FILE, {}));
 if (process.env.HOST_PIN) settings.pin = process.env.HOST_PIN;
+delete settings.freezePerRound; // старая настройка (была 1 за раунд) — теперь freezeLimit
 
 function detectSsid() {
   const tries = {
@@ -327,7 +328,11 @@ function freezeCost() {
   return vals.length ? Math.min(...vals) : 100;
 }
 function freezeDebt(pid) { return game.freezes.filter(f => f.by === pid && !f.charged).reduce((s, f) => s + f.cost, 0); }
-function freezesLeft(pid) { return Math.max(0, settings.freezePerRound - game.freezes.filter(f => f.by === pid && f.round === game.round).length); }
+// null — без ограничений
+function freezesLeft(pid) {
+  if (!settings.freezeLimit) return null;
+  return Math.max(0, settings.freezeLimit - game.freezes.filter(f => f.by === pid && f.round === game.round).length);
+}
 function curKey() { const c = game.current; return c ? qkey(c.r, c.c, c.q) : null; }
 // сколько ещё мс кнопка игрока заморожена (заморозки складываются)
 function frozenMs(pid) {
@@ -344,7 +349,7 @@ function buyFreeze(p, targetId) {
   const t = player(targetId);
   if (!t || t.id === p.id) throw new Error('Выберите соперника');
   if (!freezeWindowOpen()) throw new Error('Заморозку покупают между вопросами — пока кнопки закрыты');
-  if (!freezesLeft(p.id)) throw new Error('В этом раунде заморозки кончились');
+  if (freezesLeft(p.id) === 0) throw new Error('В этом раунде заморозки кончились');
   const cost = freezeCost();
   if (p.score - freezeDebt(p.id) < cost) throw new Error('Нужно ' + cost + ' очков');
   const now = game.phase === 'question';
@@ -361,7 +366,7 @@ function freezeInfo(pid) {
   const cost = freezeCost(), left = freezesLeft(pid), debt = freezeDebt(pid);
   let why = '';
   if (!settings.freezeOn) why = 'off';
-  else if (!left) why = 'Заморозки на этот раунд кончились';
+  else if (left === 0) why = 'Заморозки на этот раунд кончились';
   else if (p && p.score - debt < cost) why = 'Нужно ' + cost + ' очков';
   else if (game.players.length < 2) why = 'Нет соперников';
   return {
@@ -459,12 +464,12 @@ function hostAction(a, body) {
     }
     case 'chooser': game.chooserId = body.id || null; break;
     case 'settings': {
-      const keys = ['wifiSsid', 'wifiPass', 'wifiType', 'wifiHidden', 'hostIp', 'armDelay', 'answerWindow', 'rearmWindow', 'wrongPenalty', 'pin', 'freezeOn', 'freezeSec', 'freezePerRound'];
+      const keys = ['wifiSsid', 'wifiPass', 'wifiType', 'wifiHidden', 'hostIp', 'armDelay', 'answerWindow', 'rearmWindow', 'wrongPenalty', 'pin', 'freezeOn', 'freezeSec', 'freezeLimit'];
       keys.forEach(k => { if (body[k] !== undefined) settings[k] = body[k]; });
       ['armDelay', 'answerWindow', 'rearmWindow'].forEach(k => { settings[k] = Math.max(0, Number(settings[k]) || 0); });
       settings.wifiHidden = !!settings.wifiHidden; settings.wrongPenalty = !!settings.wrongPenalty; settings.freezeOn = !!settings.freezeOn;
       settings.freezeSec = Math.min(10, Math.max(0.5, Number(settings.freezeSec) || 1));
-      settings.freezePerRound = Math.min(20, Math.max(1, Math.round(Number(settings.freezePerRound) || 1)));
+      settings.freezeLimit = Math.min(20, Math.max(0, Math.round(Number(settings.freezeLimit) || 0)));
       settings.pin = String(settings.pin || '').trim() || '0000';
       writeJson(SETTINGS_FILE, settings);
       break;

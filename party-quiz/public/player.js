@@ -145,7 +145,7 @@
     const notes = (F.mine || []).map((m) => '❄ ' + esc(m.target) + ' — ' + when[m.state]);
     if (F.debt) notes.push('−' + F.debt + ' спишется в конце раунда');
     if (!notes.length && F.why) notes.push(esc(F.why));
-    else if (!notes.length) notes.push('Можно ' + F.left + (F.left >= 2 && F.left <= 4 ? ' раза' : ' раз') + ' за раунд');
+    else if (!notes.length) notes.push(F.left == null ? 'Сколько угодно раз, пока хватает очков' : 'Можно ' + F.left + (F.left >= 2 && F.left <= 4 ? ' раза' : ' раз') + ' за раунд');
     $('frzNote').innerHTML = notes.join('<br>');
     if (!F.can) $('frzPick').classList.add('hidden');
   }

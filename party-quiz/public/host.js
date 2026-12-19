@@ -195,7 +195,7 @@
   $('undoBtn').addEventListener('click', () => act('undo'));
 
   // ------------------------------------------------------------ настройки
-  const fields = ['wifiSsid', 'wifiPass', 'wifiType', 'wifiHidden', 'hostIp', 'armDelay', 'answerWindow', 'rearmWindow', 'wrongPenalty', 'pin', 'freezeOn', 'freezeSec', 'freezePerRound'];
+  const fields = ['wifiSsid', 'wifiPass', 'wifiType', 'wifiHidden', 'hostIp', 'armDelay', 'answerWindow', 'rearmWindow', 'wrongPenalty', 'pin', 'freezeOn', 'freezeSec', 'freezeLimit'];
   function fillSettings() {
     const s = S.settings;
     $('s_hostIp').innerHTML = '<option value="">Автоматически</option>' +

@@ -341,6 +341,10 @@ function frozenMs(pid) {
   const k = curKey(), n = game.freezes.filter(f => f.qk === k && f.target === pid).length;
   return n ? Math.max(0, cur.armedAt + n * settings.freezeSec * 1000 - Date.now()) : 0;
 }
+// на какой вопрос сработает заморозка, купленная сейчас: текущий (пока его читают) или следующий (null)
+function freezeTargetQk() { return game.phase === 'question' ? curKey() : null; }
+// на один вопрос игрок покупает не больше одной заморозки
+function boughtForThisQ(pid) { const k = freezeTargetQk(); return game.freezes.some(f => f.by === pid && !f.charged && f.qk === k); }
 function freezeWindowOpen() {
   return game.phase === 'board' || game.phase === 'answer' || (game.phase === 'question' && game.current && game.current.state === 'reading');
 }
@@ -350,10 +354,11 @@ function buyFreeze(p, targetId) {
   if (!t || t.id === p.id) throw new Error('Выберите соперника');
   if (!freezeWindowOpen()) throw new Error('Заморозку покупают между вопросами — пока кнопки закрыты');
   if (freezesLeft(p.id) === 0) throw new Error('В этом раунде заморозки кончились');
+  if (boughtForThisQ(p.id)) throw new Error('На этот вопрос вы уже заморозили соперника');
   const cost = freezeCost();
   if (p.score - freezeDebt(p.id) < cost) throw new Error('Нужно ' + cost + ' очков');
   const now = game.phase === 'question';
-  game.freezes.push({ id: rid(4), by: p.id, target: t.id, round: game.round, cost, qk: now ? curKey() : null, charged: false });
+  game.freezes.push({ id: rid(4), by: p.id, target: t.id, round: game.round, cost, qk: freezeTargetQk(), charged: false });
   return { ok: true, cost, now, target: t.name };
 }
 // конец раунда: списываем сработавшие заморозки, несработавшие отменяем бесплатно
@@ -367,6 +372,7 @@ function freezeInfo(pid) {
   let why = '';
   if (!settings.freezeOn) why = 'off';
   else if (left === 0) why = 'Заморозки на этот раунд кончились';
+  else if (boughtForThisQ(pid)) why = 'На этот вопрос вы уже заморозили соперника';
   else if (p && p.score - debt < cost) why = 'Нужно ' + cost + ' очков';
   else if (game.players.length < 2) why = 'Нет соперников';
   return {

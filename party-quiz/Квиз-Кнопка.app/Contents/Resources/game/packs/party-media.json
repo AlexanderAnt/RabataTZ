@@ -40,49 +40,49 @@
           ]
         },
         {
-          "name": "В молодости",
+          "name": "В какой стране Серёжа",
           "questions": [
             {
               "value": 100,
-              "text": "Кто это?",
-              "answer": "Сэмюэл Л. Джексон",
-              "image": "/media/party-media/young-jackson-q.jpg",
-              "answerImage": "/media/party-media/young-jackson-a.jpg"
+              "text": "В какой стране Серёжа?",
+              "answer": "Япония",
+              "image": "/media/party-media/serezha-yaponiya-q.jpg",
+              "answerImage": "/media/party-media/serezha-yaponiya-a.jpg"
             },
             {
               "value": 200,
-              "text": "Кто это?",
-              "answer": "Фредди Меркьюри",
-              "image": "/media/party-media/young-mercury-q.jpg",
-              "answerImage": "/media/party-media/young-mercury-a.jpg"
+              "text": "В какой стране Серёжа?",
+              "answer": "Греция",
+              "image": "/media/party-media/serezha-gretsiya-q.jpg",
+              "answerImage": "/media/party-media/serezha-gretsiya-a.jpg"
             },
             {
               "value": 300,
-              "text": "Кто это?",
-              "answer": "Уиллем Дефо",
-              "image": "/media/party-media/young-dafoe-q.jpg",
-              "answerImage": "/media/party-media/young-dafoe-a.jpg"
+              "text": "В какой стране Серёжа?",
+              "answer": "Латвия",
+              "image": "/media/party-media/serezha-latviya-q.jpg",
+              "answerImage": "/media/party-media/serezha-latviya-a.jpg"
             },
             {
               "value": 400,
-              "text": "Кто это?",
-              "answer": "Билл Мюррей",
-              "image": "/media/party-media/young-murray-q.jpg",
-              "answerImage": "/media/party-media/young-murray-a.jpg"
+              "text": "В какой стране Серёжа?",
+              "answer": "Казахстан",
+              "image": "/media/party-media/serezha-kazakhstan-q.jpg",
+              "answerImage": "/media/party-media/serezha-kazakhstan-a.jpg"
             },
             {
               "value": 500,
-              "text": "Назовите российского певца",
-              "answer": "Михаил Горшенёв (Горшок)",
-              "image": "/media/party-media/young-gorshok-q.jpg",
-              "answerImage": "/media/party-media/young-gorshok-a.jpg"
+              "text": "В какой стране Серёжа?",
+              "answer": "Монако",
+              "image": "/media/party-media/serezha-monako-q.jpg",
+              "answerImage": "/media/party-media/serezha-monako-a.jpg"
             },
             {
               "value": 600,
-              "text": "Назовите российского певца",
-              "answer": "Борис Моисеев",
-              "image": "/media/party-media/young-moiseev-q.jpg",
-              "answerImage": "/media/party-media/young-moiseev-a.jpg"
+              "text": "В какой стране Серёжа?",
+              "answer": "Германия",
+              "image": "/media/party-media/serezha-germaniya-q.jpg",
+              "answerImage": "/media/party-media/serezha-germaniya-a.jpg"
             }
           ]
         },
@@ -374,49 +374,49 @@
           ]
         },
         {
-          "name": "В какой стране Серёжа",
+          "name": "В молодости",
           "questions": [
             {
               "value": 200,
-              "text": "В какой стране Серёжа?",
-              "answer": "Япония",
-              "image": "/media/party-media/serezha-yaponiya-q.jpg",
-              "answerImage": "/media/party-media/serezha-yaponiya-a.jpg"
+              "text": "Кто это?",
+              "answer": "Сэмюэл Л. Джексон",
+              "image": "/media/party-media/young-jackson-q.jpg",
+              "answerImage": "/media/party-media/young-jackson-a.jpg"
             },
             {
               "value": 400,
-              "text": "В какой стране Серёжа?",
-              "answer": "Греция",
-              "image": "/media/party-media/serezha-gretsiya-q.jpg",
-              "answerImage": "/media/party-media/serezha-gretsiya-a.jpg"
+              "text": "Кто это?",
+              "answer": "Фредди Меркьюри",
+              "image": "/media/party-media/young-mercury-q.jpg",
+              "answerImage": "/media/party-media/young-mercury-a.jpg"
             },
             {
               "value": 600,
-              "text": "В какой стране Серёжа?",
-              "answer": "Латвия",
-              "image": "/media/party-media/serezha-latviya-q.jpg",
-              "answerImage": "/media/party-media/serezha-latviya-a.jpg"
+              "text": "Кто это?",
+              "answer": "Уиллем Дефо",
+              "image": "/media/party-media/young-dafoe-q.jpg",
+              "answerImage": "/media/party-media/young-dafoe-a.jpg"
             },
             {
               "value": 800,
-              "text": "В какой стране Серёжа?",
-              "answer": "Казахстан",
-              "image": "/media/party-media/serezha-kazakhstan-q.jpg",
-              "answerImage": "/media/party-media/serezha-kazakhstan-a.jpg"
+              "text": "Кто это?",
+              "answer": "Билл Мюррей",
+              "image": "/media/party-media/young-murray-q.jpg",
+              "answerImage": "/media/party-media/young-murray-a.jpg"
             },
             {
               "value": 1000,
-              "text": "В какой стране Серёжа?",
-              "answer": "Монако",
-              "image": "/media/party-media/serezha-monako-q.jpg",
-              "answerImage": "/media/party-media/serezha-monako-a.jpg"
+              "text": "Назовите российского певца",
+              "answer": "Михаил Горшенёв (Горшок)",
+              "image": "/media/party-media/young-gorshok-q.jpg",
+              "answerImage": "/media/party-media/young-gorshok-a.jpg"
             },
             {
               "value": 1200,
-              "text": "В какой стране Серёжа?",
-              "answer": "Германия",
-              "image": "/media/party-media/serezha-germaniya-q.jpg",
-              "answerImage": "/media/party-media/serezha-germaniya-a.jpg"
+              "text": "Назовите российского певца",
+              "answer": "Борис Моисеев",
+              "image": "/media/party-media/young-moiseev-q.jpg",
+              "answerImage": "/media/party-media/young-moiseev-a.jpg"
             }
           ]
         },

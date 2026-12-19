@@ -474,6 +474,67 @@
               "answer": "PewDiePie"
             }
           ]
+        },
+        {
+          "name": "Ну актриса!",
+          "questions": [
+            {
+              "value": 200,
+              "text": "Лицо подменили. Какая актриса на самом деле играет эту роль?",
+              "answer": "Мерил Стрип («Дьявол носит Prada», 2006)",
+              "video": "/media/party-media/actress-prada.mp4",
+              "answerImage": "/media/party-media/actress-prada-a.jpg"
+            },
+            {
+              "value": 400,
+              "text": "Лицо подменили. Какая актриса на самом деле играет эту роль?",
+              "answer": "Марго Робби («Барби», 2023)",
+              "video": "/media/party-media/actress-barbie.mp4",
+              "answerImage": "/media/party-media/actress-barbie-a.jpg"
+            },
+            {
+              "value": 600,
+              "text": "Лицо подменили. Какая актриса на самом деле играет эту роль?",
+              "answer": "Кирстен Данст («Человек-паук», 2002)",
+              "video": "/media/party-media/actress-spiderman.mp4",
+              "answerImage": "/media/party-media/actress-spiderman-a.jpg"
+            },
+            {
+              "value": 800,
+              "text": "Лицо подменили. Какая актриса на самом деле играет эту роль?",
+              "answer": "Скарлетт Йоханссон («Мстители», 2012)",
+              "video": "/media/party-media/actress-avengers.mp4",
+              "answerImage": "/media/party-media/actress-avengers-a.jpg"
+            },
+            {
+              "value": 1000,
+              "text": "Лицо подменили. Какая актриса на самом деле играет эту роль?",
+              "answer": "Моника Беллуччи («Матрица: Перезагрузка», 2003)",
+              "video": "/media/party-media/actress-matrix.mp4",
+              "answerImage": "/media/party-media/actress-matrix-a.jpg"
+            },
+            {
+              "value": 1200,
+              "text": "Лицо подменили. Какая актриса на самом деле играет эту роль?",
+              "answer": "Джессика Честейн («Интерстеллар», 2014)",
+              "video": "/media/party-media/actress-interstellar.mp4",
+              "answerImage": "/media/party-media/actress-interstellar-a.jpg"
+            },
+            {
+              "value": 1400,
+              "text": "Лицо подменили. Какая актриса на самом деле играет эту роль?",
+              "answer": "Кармен Электра («Очень страшное кино», 2000)",
+              "video": "/media/party-media/actress-scary.mp4",
+              "answerImage": "/media/party-media/actress-scary-a.jpg"
+            },
+            {
+              "value": 1600,
+              "text": "Лицо подменили. Какая актриса на самом деле играет эту роль?",
+              "answer": "Мишель Пфайффер («Бэтмен возвращается», 1992)",
+              "video": "/media/party-media/actress-batman.mp4",
+              "answerImage": "/media/party-media/actress-batman-a.jpg"
+            }
+          ]
         }
       ]
     }

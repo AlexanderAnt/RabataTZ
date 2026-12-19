@@ -90,7 +90,12 @@ update_game() {
     return 1
   done
 }
-update_game
+if [ -n "$KK_UPDATE" ]; then
+  # запущено кнопкой «Обновить» из окна ведущего: не скачалось — ничего не трогаем
+  update_game || { notify "Не удалось скачать обновление"; exit 1; }
+else
+  update_game
+fi
 if [ -f "$SUP/game/server.js" ]; then GAME="$SUP/game"; fi
 
 # 3¾. Игра уже работает? Та же версия — просто снова открываем окна ведущего и табло.
@@ -100,7 +105,7 @@ for port in $(seq 8080 8090); do
   pong="$(curl -s -m 1 "http://localhost:$port/api/ping" 2>/dev/null)"
   echo "$pong" | grep -q kviz-knopka || continue
   if [ -n "$WANT" ] && echo "$pong" | grep -q "\"ver\":\"$WANT\""; then
-    open_windows "$port"
+    [ -n "$KK_UPDATE" ] || open_windows "$port"
     exit 0
   fi
   echo "$(date) на порту $port работает старая версия — перезапускаю" >> "$LOG"
@@ -114,6 +119,7 @@ done
 # 4. Данные игры (настройки, Wi-Fi, счёт, загруженные паки) — в папке пользователя.
 #    При первом запуске забираем их из старой версии, запускавшейся из Терминала.
 export KK_DATA="$SUP/data"
+export KK_LAUNCHER="$APP/Contents/MacOS/$(basename "$0")"
 if [ ! -f "$KK_DATA/settings.json" ]; then
   for old in "$APP/../data" "$APP/../../data" "$HOME/Desktop/RabataTZ/party-quiz/data" "$HOME/RabataTZ/party-quiz/data" \
              "$HOME/Documents/RabataTZ/party-quiz/data" "$HOME/Downloads/RabataTZ/party-quiz/data"; do

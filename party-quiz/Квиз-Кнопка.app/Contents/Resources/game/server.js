@@ -17,6 +17,7 @@ const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
 const { execSync, execFile, spawn } = require('child_process');
+const https = require('https');
 const qrcode = require('./lib/qrcode.js');
 const siq = require('./lib/siq.js');
 
@@ -26,6 +27,17 @@ let PORT = Number(process.env.PORT) || 8080;
 // версия игры (sha коммита) — её пишет Mac-приложение при обновлении; по ней лаунчер понимает, что запущена старая версия
 const VERSION = (() => { try { return fs.readFileSync(path.join(__dirname, '.version'), 'utf8').trim(); } catch (e) { return ''; } })();
 const ROOT = __dirname;
+// Mac-приложение: путь к его лаунчеру — через него кнопка «Обновить» скачивает свежую версию и перезапускает игру.
+// Старые лаунчеры путь не передают — тогда находим его по родительскому процессу.
+const LAUNCHER = (() => {
+  let l = process.env.KK_LAUNCHER || '';
+  if (!l && process.platform === 'darwin') { try { l = (execSync('ps -o command= -p ' + process.ppid, { encoding: 'utf8' }).match(/(\/\S.*\.app\/Contents\/MacOS\/[^\n]*)$/) || [])[1] || ''; } catch (e) { /* */ } }
+  l = l.trim();
+  return l && fs.existsSync(l) ? l : '';
+})();
+const UPDATE_REPO = process.env.KK_REPO || 'AlexanderAnt/RabataTZ';
+const UPDATE_BRANCHES = (process.env.KK_BRANCHES || 'ccr-eb3c432a-afe15u master').split(/\s+/).filter(Boolean);
+let restarting = 0; // время нажатия «Обновить»: при выключении шлём клиентам «перезапуск», а не «игра выключена»
 const PUB = path.join(ROOT, 'public');
 const PACKS = path.join(ROOT, 'packs');                 // встроенные паки
 // KK_DATA задаёт приложение для macOS: настройки, счёт и загруженные паки живут в папке пользователя
@@ -435,6 +447,7 @@ function publicView(role) {
       hostUrl: baseUrl() + '/host',
     },
   };
+  v.ver = VERSION;
   if (role === 'host') v.join.pin = settings.pin;
   if (role === 'host') {
     v.settings = Object.assign({}, settings);
@@ -442,6 +455,7 @@ function publicView(role) {
     v.packs = listPacks();
     v.canUndo = history.length > 0;
     v.tvBlocked = tvBlocked;
+    v.canUpdate = !!LAUNCHER;
   }
   return v;
 }
@@ -630,10 +644,22 @@ const server = http.createServer(async (req, res) => {
       if (body.action === 'shutdown') {
         if (!local) return json(res, 403, { error: 'Выключить можно только с компьютера, где запущена игра' });
         json(res, 200, { ok: true });
-        emit('bye', {});
+        emit(Date.now() - restarting < 300000 ? 'restart' : 'bye', {});
         writeJson(STATE_FILE, game);
         console.log('  Игра выключена из окна ведущего');
         return setTimeout(() => process.exit(0), 300);
+      }
+      if (body.action === 'update') {
+        if (!local) return json(res, 403, { error: 'Обновить можно только с компьютера, где запущена игра' });
+        if (!LAUNCHER) return json(res, 400, { error: 'Обновление работает только в приложении «Квиз-Кнопка» для Mac' });
+        return latestSha().then((sha) => {
+          if (sha === VERSION) return json(res, 200, { ok: true, latest: true });
+          restarting = Date.now();
+          const env = Object.assign({}, process.env, { KK_UPDATE: '1', KK_NO_OPEN: '1' });
+          spawn('/bin/bash', [LAUNCHER], { env, stdio: 'ignore', detached: true }).unref();
+          console.log('  Обновление: скачиваю ' + sha.slice(0, 7));
+          json(res, 200, { ok: true, updating: true });
+        }, () => json(res, 502, { error: 'Не удалось связаться с GitHub — проверьте интернет' }));
       }
       if (body.action === 'keychain') {
         // macOS покажет системное окно с запросом пароля администратора / Touch ID
@@ -656,6 +682,20 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+// Последний коммит игры на GitHub (первая ветка из списка, где он есть) — как в лаунчере
+function latestSha() {
+  const one = (br) => new Promise((resolve, reject) => {
+    const r = https.get({ host: 'api.github.com', path: '/repos/' + UPDATE_REPO + '/commits/' + encodeURIComponent(br),
+      headers: { 'User-Agent': 'kviz-knopka', Accept: 'application/vnd.github.sha' }, timeout: 8000 }, (res) => {
+      let d = ''; res.on('data', (c) => { d += c; });
+      res.on('end', () => (res.statusCode === 200 && /^[0-9a-f]{40}$/.test(d.trim()) ? resolve(d.trim()) : reject(new Error('no sha'))));
+    });
+    r.on('timeout', () => r.destroy(new Error('timeout')));
+    r.on('error', reject);
+  });
+  return UPDATE_BRANCHES.reduce((p, br) => p.catch(() => one(br)), Promise.reject(new Error('start')));
+}
+
 // Если порт занят другой программой — пробуем следующие
 server.on('error', (e) => {
   if (e.code === 'EADDRINUSE' && !process.env.PORT && PORT < 8090) { PORT++; server.listen(PORT, '0.0.0.0'); }
@@ -677,7 +717,8 @@ server.on('listening', () => {
   if (process.platform === 'darwin') {
     // не даём макбуку уснуть, пока идёт игра
     try { spawn('caffeinate', ['-dis', '-w', String(process.pid)], { stdio: 'ignore', detached: true }).unref(); } catch (e) { /* */ }
-    if (process.argv.indexOf('--no-open') < 0) openWindows();
+    // после «Обновить» старые окна сами переподключатся и перезагрузятся — новые не открываем
+    if (process.argv.indexOf('--no-open') < 0 && !process.env.KK_NO_OPEN) openWindows();
   }
 });
 

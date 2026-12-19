@@ -34,12 +34,30 @@
     $('main').classList.remove('hidden');
     if (es) es.close();
     es = new EventSource('/api/events?role=host&pin=' + encodeURIComponent(pin));
-    es.addEventListener('state', (e) => { S = JSON.parse(e.data); render(); });
+    es.addEventListener('state', (e) => {
+      S = JSON.parse(e.data);
+      // сервер перезапустился с новой версией — перезагружаем страницу, чтобы взять новый код
+      if (ver !== null && S.ver !== ver) { location.reload(); return; }
+      ver = S.ver;
+      render();
+    });
+    es.addEventListener('restart', () => showUpdating('Перезапускаю игру с новой версией…'));
     es.addEventListener('bye', () => { es.close(); document.body.innerHTML = '<div style="text-align:center;margin-top:30vh;font-size:22px">Игра выключена.<br><br>Чтобы начать снова — откройте приложение «Квиз-Кнопка».<br>Это окно можно закрыть.</div>'; });
     es.onerror = () => {
       fetch('/api/host', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin, action: 'login' }) })
         .then((r) => { if (r.status === 403) { es.close(); showLogin(); } }).catch(() => {});
     };
+  }
+  let ver = null, updWait = null;
+  function showUpdating(msg) {
+    let o = $('updating');
+    if (!o) { o = document.createElement('div'); o.id = 'updating'; document.body.appendChild(o); }
+    o.innerHTML = '<div>' + msg + '</div>';
+    clearTimeout(updWait);
+    updWait = setTimeout(() => {
+      o.innerHTML = '<div>Не получилось обновиться.<br><small>Закройте приложение и откройте «Квиз-Кнопку» снова.</small><br><br><button>Закрыть</button></div>';
+      o.querySelector('button').onclick = () => o.remove();
+    }, 180000);
   }
   function showLogin() { $('main').classList.add('hidden'); $('login').classList.remove('hidden'); }
 
@@ -51,6 +69,7 @@
     const phaseName = { lobby: 'Подключение игроков', board: 'Табло', question: 'Вопрос', answer: 'Ответ', results: 'Итоги' }[S.phase];
     $('hdr').innerHTML = esc(S.title) + '<small>' + esc(S.roundName) + ' · ' + phaseName + '</small>';
     $('undoBtn').disabled = !S.canUndo;
+    $('update').classList.toggle('hidden', !(isLocal && S.canUpdate));
     $('panel').innerHTML = panelHtml();
     renderPlayers();
     if (!settingsFilled) fillSettings();
@@ -242,6 +261,13 @@
   $('shutdown').addEventListener('click', async () => {
     if (!confirm('Выключить игру? Телефоны гостей отключатся. Счёт сохранится до следующего запуска.')) return;
     await act('shutdown');
+  });
+  $('update').addEventListener('click', async () => {
+    if (!confirm('Скачать новую версию и перезапустить игру? Счёт и игроки сохранятся, телефоны переподключатся сами.')) return;
+    toast('Проверяю обновления…');
+    const d = await act('update');
+    if (d.latest) toast('У вас уже последняя версия');
+    else { closeSettings(); showUpdating('Скачиваю обновление…<br><small>Игра перезапустится сама, обычно это меньше минуты.</small>'); }
   });
   $('keychain').addEventListener('click', async () => {
     const ssid = $('s_wifiSsid').value.trim();

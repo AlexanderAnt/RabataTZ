@@ -53,10 +53,18 @@
     connect();
   }
 
+  let ver = null;
   function connect() {
     if (es) es.close();
     es = new EventSource('/api/events?role=player&token=' + encodeURIComponent(token));
-    es.addEventListener('state', (e) => { $('net').textContent = ''; $('net').className = ''; S = JSON.parse(e.data); render(); });
+    es.addEventListener('state', (e) => {
+      $('net').textContent = ''; $('net').className = '';
+      S = JSON.parse(e.data);
+      // игру обновили — берём новый код страницы
+      if (ver !== null && S.ver !== ver) { location.reload(); return; }
+      ver = S.ver;
+      render();
+    });
     es.addEventListener('kicked', () => { es.close(); forget('Ведущий удалил вас из игры'); });
     es.onerror = () => {
       $('net').textContent = 'переподключение…'; $('net').className = 'bad';

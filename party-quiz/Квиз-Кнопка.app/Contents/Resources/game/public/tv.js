@@ -309,9 +309,20 @@
     render();
   }
 
+  var ver = null;
   function connect() {
     var es = new EventSource('/api/events?role=tv');
-    es.addEventListener('state', function (e) { $conn.className = 'hidden'; onState(JSON.parse(e.data)); });
+    es.addEventListener('state', function (e) {
+      $conn.className = 'hidden';
+      var st = JSON.parse(e.data);
+      // сервер перезапустился с новой версией (кнопка «Обновить») — перезагружаемся за новым кодом
+      if (ver !== null && st.ver !== ver) {
+        try { sessionStorage.setItem('kk_reload_full', isFull() ? '1' : ''); } catch (err) { /* */ }
+        location.reload(); return;
+      }
+      ver = st.ver;
+      onState(st);
+    });
     es.addEventListener('sound', function (e) {
       var d = JSON.parse(e.data);
       if (sounds[d.type]) sounds[d.type]();
@@ -355,8 +366,15 @@
     } catch (e) { /* */ }
   }
   var $start = document.getElementById('start');
+  function reloadedWindowed() {
+    var v = null;
+    try { v = sessionStorage.getItem('kk_reload_full'); sessionStorage.removeItem('kk_reload_full'); } catch (e) { /* */ }
+    return v === '';
+  }
   if (PREVIEW) {
     document.body.className += ' preview';
+  } else if (!WEBOS && $start && reloadedWindowed()) {
+    // перезагрузились после обновления и окно не было на весь экран — звук уже разрешён, кликать не нужно
   } else if (!WEBOS && $start) {
     $start.className = '';
     $start.onclick = function () { unlockAudio(); toggleFull(); sounds.open(); $start.className = 'hidden'; };

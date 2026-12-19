@@ -11,6 +11,7 @@
   let S = null;
   let es = null;
   let flashMsg = null, flashUntil = 0;
+  let frozenUntil = 0, frozenTimer = null;
 
   // ------------------------------------------------------------ вход
   const ua = navigator.userAgent;
@@ -63,6 +64,11 @@
       // игру обновили — берём новый код страницы
       if (ver !== null && S.ver !== ver) { location.reload(); return; }
       ver = S.ver;
+      // заморозили: кнопка оттает через frozenMs — перерисуем в этот момент сами
+      const fm = S.me && S.me.frozenMs;
+      frozenUntil = fm ? Date.now() + fm : 0;
+      clearTimeout(frozenTimer);
+      if (fm) frozenTimer = setTimeout(render, fm + 30);
       render();
     });
     es.addEventListener('kicked', () => { es.close(); forget('Ведущий удалил вас из игры'); });
@@ -88,7 +94,8 @@
     if (!p) return;
     $('meName').textContent = p.name;
     $('meDot').style.background = p.color;
-    $('meScore').textContent = p.score;
+    const F = S.me || {};
+    $('meScore').innerHTML = p.score + (F.debt ? '<small title="спишется в конце раунда">−' + F.debt + '</small>' : '');
     $('meScore').className = 'score' + (p.score < 0 ? ' neg' : '');
 
     let cls = 'idle', label = 'ЖМИ', info = '', hint = '';
@@ -103,6 +110,7 @@
       info = esc(c.category) + ' · ' + c.value;
       if (c.locked.includes(me.id)) { cls = 'locked'; label = 'МИМО'; hint = 'Вы уже отвечали на этот вопрос'; }
       else if (c.state === 'reading') { cls = 'wait'; label = 'ГОТОВЬСЯ'; hint = 'Кнопка откроется через пару секунд'; }
+      else if (c.state === 'armed' && frozenUntil > Date.now()) { cls = 'frozen'; label = '❄'; hint = 'Вас заморозили! Кнопка сейчас оттает'; }
       else if (c.state === 'armed') { cls = 'go'; label = 'ЖМИ!'; }
       else if (c.state === 'answering') {
         if (c.answeringId === me.id) { cls = 'me'; label = 'ОТВЕЧАЙ!'; hint = 'Вы первый! Говорите ответ'; }
@@ -122,7 +130,44 @@
     $('buzzLabel').textContent = label;
     $('info').innerHTML = info;
     $('hint').textContent = hint;
+    renderFreeze(F, c);
   }
+
+  // ------------------------------------------------------------ заморозка соперника
+  function renderFreeze(F, c) {
+    const calm = S.phase === 'board' || S.phase === 'answer' || (S.phase === 'question' && c && c.state === 'reading');
+    const show = F.on && calm;
+    $('frz').classList.toggle('hidden', !show);
+    if (!show) { $('frzPick').classList.add('hidden'); return; }
+    $('frzCost').textContent = F.cost;
+    $('frzBtn').disabled = !F.can;
+    const when = { next: 'сработает на следующем вопросе', now: 'сработает на этом вопросе', done: 'сработала' };
+    const notes = (F.mine || []).map((m) => '❄ ' + esc(m.target) + ' — ' + when[m.state]);
+    if (F.debt) notes.push('−' + F.debt + ' спишется в конце раунда');
+    if (!notes.length && F.why) notes.push(esc(F.why));
+    else if (!notes.length) notes.push('Можно ' + F.left + (F.left >= 2 && F.left <= 4 ? ' раза' : ' раз') + ' за раунд');
+    $('frzNote').innerHTML = notes.join('<br>');
+    if (!F.can) $('frzPick').classList.add('hidden');
+  }
+  $('frzBtn').addEventListener('click', () => {
+    if (!S || !S.me || !S.me.can) return;
+    $('frzList').innerHTML = S.players.filter((p) => p.id !== me.id).map((p) =>
+      '<button data-id="' + p.id + '" style="--pc:' + p.color + '">' + esc(p.name) + ' <small style="opacity:.6">' + p.score + '</small></button>').join('');
+    $('frzPick').classList.remove('hidden');
+  });
+  $('frzCancel').addEventListener('click', () => $('frzPick').classList.add('hidden'));
+  $('frzPick').addEventListener('click', (e) => { if (e.target.id === 'frzPick') $('frzPick').classList.add('hidden'); });
+  $('frzList').addEventListener('click', async (e) => {
+    const b = e.target.closest('button[data-id]');
+    if (!b) return;
+    $('frzPick').classList.add('hidden');
+    try {
+      const r = await fetch('/api/freeze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, target: b.dataset.id }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'Ошибка');
+      say('❄ ' + d.target + ' заморожен — ' + (d.now ? 'на этом вопросе' : 'на следующем вопросе'), 2500);
+    } catch (err) { say(err.message, 2500); }
+  });
 
   function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
@@ -145,6 +190,7 @@
         else if (d.status === 'early') say('Рано! Дождитесь зелёного сигнала');
         else if (d.status === 'late') say('Не успели');
         else if (d.status === 'locked') say('Вы уже отвечали');
+        else if (d.status === 'frozen') say('❄ Заморожено! Ещё чуть-чуть');
         else if (d.error === 'unknown player') forget();
       })
       .catch(() => say('Нет связи с сервером'));

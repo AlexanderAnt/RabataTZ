@@ -257,6 +257,7 @@
       if (c && S.phase === 'question') {
         if (c.answeringId === p.id) cls += ' answering';
         else if (c.locked.indexOf(p.id) >= 0) cls += ' locked';
+        if (frozenUntil[p.id] > Date.now()) cls += ' frozen';
       }
       h += '<div class="' + cls + '" id="pl-' + p.id + '" style="border-left-color:' + p.color + '">' + esc(p.name) +
         (S.phase === 'lobby' ? '' : '<b class="' + (p.score < 0 ? 'neg' : '') + '">' + p.score + '</b>') + '</div>';
@@ -300,12 +301,19 @@
 
   // ------------------------------------------------------------ связь
   var prevPhase = null, prevState = null;
+  var frozenUntil = {}, frozenTimer = null;
   function onState(data) {
     var st = data.current ? data.current.state : null;
     if (prevPhase !== 'question' && data.phase === 'question') sounds.open();
     if (prevState !== 'armed' && st === 'armed' && data.phase === 'question') tone(1200, 0.08, 'sine', 0, 0.2);
     prevPhase = data.phase; prevState = st;
     S = data;
+    // заморозка: подсвечиваем игрока, пока его кнопка не оттает
+    frozenUntil = {};
+    clearTimeout(frozenTimer);
+    var fr = data.current && data.current.frozen || [], mx = 0;
+    for (var i = 0; i < fr.length; i++) { frozenUntil[fr[i].id] = Date.now() + fr[i].ms; if (fr[i].ms > mx) mx = fr[i].ms; }
+    if (mx) frozenTimer = setTimeout(renderScores, mx + 30);
     render();
   }
 

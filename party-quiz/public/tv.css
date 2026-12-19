@@ -20,6 +20,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1033; col
 .pl.off { opacity: .35; }
 .pl.chooser { background: rgba(255,215,64,.22); }
 .pl.locked { opacity: .35; text-decoration: line-through; }
+.pl.frozen { background: #b3e5fc; color: #01579b; }
+.pl.frozen:before { content: '❄ '; }
 .pl.answering { background: #ffd740; color: #111; -webkit-transform: scale(1.15); transform: scale(1.15); }
 .pl.ping { background: #fff; color: #111; -webkit-transform: scale(1.2); transform: scale(1.2); }
 #scores.small .pl { font-size: 1.9vh; padding: .4vh .8vw; }

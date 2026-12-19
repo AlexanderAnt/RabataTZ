@@ -170,6 +170,7 @@
         return '<div class="qcat">' + esc(c.category) + ' · ' + c.value + '</div><div class="qtext">' + esc(c.text) + '</div>' +
           '<div class="qans">Ответ: <b>' + esc(c.answer) + '</b></div><div class="state">' + res + '</div>' +
           (c.answerAudio ? '<button class="replay" data-act="replay">↻ Повторить песню</button>' : '') +
+          (c.video ? '<button class="replay" data-act="replay">↻ Показать видео ещё раз</button>' : '') +
           '<button class="primary big" data-act="board">К табло →</button>';
       }
       case 'results':

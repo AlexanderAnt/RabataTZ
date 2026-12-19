@@ -177,9 +177,19 @@
       if (p && p.catch) p.catch(function () {});
     }
   }
+  // на экране ответа ведущий может показать видео вопроса ещё раз — вместо картинки ответа, пока оно идёт
+  var ansVideo = null;
+  function qk() { var c = S.current; return c ? S.round + '-' + c.c + '-' + c.q : null; }
+  videoEl.addEventListener('ended', function () {
+    if (ansVideo && S.phase === 'answer') { ansVideo = null; lastHtml = ''; render(); }
+  });
   function replayMedia() {
-    if (!mediaKey) return;
     var c = S.current;
+    if (c && S.phase === 'answer' && c.video) {
+      if (ansVideo === qk() && mediaEl) { videoEl.currentTime = 0; tryPlay(videoEl, true); return; }
+      ansVideo = qk(); lastHtml = ''; render(); return;
+    }
+    if (!mediaKey) return;
     if (c.audio || (S.phase === 'answer' && c.answerAudio)) { audioEl.currentTime = 0; tryPlay(audioEl, false); }
     if (c.video && S.phase !== 'answer') { videoEl.currentTime = 0; tryPlay(videoEl, true); }
   }
@@ -188,11 +198,22 @@
     var c = S.current, slot = document.getElementById('qmedia');
     var key = c && S.phase === 'question' ? S.round + '-' + c.c + '-' + c.q : null;
     if (c && S.phase === 'answer' && c.answerAudio) key = 'ans-' + S.round + '-' + c.c + '-' + c.q;
+    if (S.phase !== 'answer' || ansVideo !== qk()) ansVideo = null;
+    if (c && ansVideo) { key = 'ansvid-' + ansVideo; slot = document.getElementById('ansvid'); }
     if (key !== mediaKey) {
       stopMedia();
       mediaEl = null; mediaKey = key;
-      if (key && S.phase === 'answer') { audioEl.muted = PREVIEW; audioEl.src = c.answerAudio; audioEl.currentTime = 0; tryPlay(audioEl, false); return; }
-      if (key && (c.image || c.audio || c.video)) {
+      if (ansVideo) {
+        mediaEl = document.createElement('div');
+        mediaEl.className = 'qmedia';
+        mediaEl.appendChild(videoEl);
+        videoEl.muted = PREVIEW;
+        if (videoEl.getAttribute('src') !== c.video) videoEl.src = c.video;
+        try { videoEl.currentTime = 0; } catch (e) { /* */ }
+        tryPlay(videoEl, true);
+      } else if (key && S.phase === 'answer') {
+        audioEl.muted = PREVIEW; audioEl.src = c.answerAudio; audioEl.currentTime = 0; tryPlay(audioEl, false); return;
+      } else if (key && (c.image || c.audio || c.video)) {
         mediaEl = document.createElement('div');
         mediaEl.className = 'qmedia';
         if (c.image) { var img = document.createElement('img'); img.className = 'qimg'; img.src = c.image; mediaEl.appendChild(img); }
@@ -225,7 +246,8 @@
     else res = '<div class="result">Никто не ответил</div>';
     return '<div class="q"><div class="qhead">' + esc(c.category) + '<span>' + c.value + '</span></div>' +
       '<div class="qbody"><div class="ans-q">' + esc(c.text) + '</div>' +
-      '<div class="ans-label">Ответ</div>' + (c.answerImage ? '<img class="qimg ansimg" src="' + esc(c.answerImage) + '">' : '') + '<div class="ans">' + esc(c.answer) + '</div>' + res + '</div></div>';
+      '<div class="ans-label">Ответ</div>' +
+      (ansVideo && ansVideo === qk() ? '<div id="ansvid"></div>' : c.answerImage ? '<img class="qimg ansimg" src="' + esc(c.answerImage) + '">' : '') + '<div class="ans">' + esc(c.answer) + '</div>' + res + '</div></div>';
   }
 
   function sorted() {

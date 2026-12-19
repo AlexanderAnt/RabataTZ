@@ -148,6 +148,82 @@
           ]
         },
         {
+          "name": "Лапы убрал",
+          "questions": [
+            {
+              "value": 100,
+              "text": "Чья это лапка?",
+              "answer": "Крокодила",
+              "image": "/media/party-media/paw-crocodile.jpg"
+            },
+            {
+              "value": 200,
+              "text": "Чья это лапка?",
+              "answer": "Верблюда",
+              "image": "/media/party-media/paw-camel.jpg"
+            },
+            {
+              "value": 300,
+              "text": "Чья это лапка?",
+              "answer": "Кенгуру",
+              "image": "/media/party-media/paw-kangaroo.jpg"
+            },
+            {
+              "value": 400,
+              "text": "Чья это лапка?",
+              "answer": "Крота",
+              "image": "/media/party-media/paw-mole.jpg"
+            },
+            {
+              "value": 500,
+              "text": "Чья это лапка?",
+              "answer": "Тарантула",
+              "image": "/media/party-media/paw-tarantula.jpg"
+            }
+          ]
+        },
+        {
+          "name": "Музыка из Никелодеон",
+          "questions": [
+            {
+              "value": 100,
+              "text": "Заставка какого мультфильма?",
+              "answer": "Губка Боб Квадратные Штаны (SpongeBob SquarePants)",
+              "audio": "/media/party-media/nick-spongebob.mp3"
+            },
+            {
+              "value": 200,
+              "text": "Заставка какого мультфильма?",
+              "answer": "Ох уж эти детки (Rugrats)",
+              "audio": "/media/party-media/nick-rugrats.mp3"
+            },
+            {
+              "value": 300,
+              "text": "Заставка какого мультфильма?",
+              "answer": "Котопёс (CatDog)",
+              "audio": "/media/party-media/nick-catdog.mp3"
+            },
+            {
+              "value": 400,
+              "text": "Заставка какого мультфильма?",
+              "answer": "Крутые бобры (The Angry Beavers)",
+              "audio": "/media/party-media/nick-beavers.mp3"
+            },
+            {
+              "value": 500,
+              "text": "Заставка какого мультфильма?",
+              "answer": "Новая жизнь Рокко (Rocko’s Modern Life)",
+              "audio": "/media/party-media/nick-rocko.mp3"
+            },
+            {
+              "value": 600,
+              "text": "Заставка какого мультфильма?",
+              "answer": "Ааах!!! Настоящие монстры (Aaahh!!! Real Monsters)",
+              "audio": "/media/party-media/nick-monsters.mp3"
+            }
+          ]
+        },
+        {
           "name": "Ну актриса!",
           "questions": [
             {
@@ -264,82 +340,6 @@
               "value": 1200,
               "text": "Белград, 1718–1739 годы.\nКакой стране принадлежал город?",
               "answer": "Австрии"
-            }
-          ]
-        },
-        {
-          "name": "Лапы убрал",
-          "questions": [
-            {
-              "value": 200,
-              "text": "Чья это лапка?",
-              "answer": "Крокодила",
-              "image": "/media/party-media/paw-crocodile.jpg"
-            },
-            {
-              "value": 400,
-              "text": "Чья это лапка?",
-              "answer": "Верблюда",
-              "image": "/media/party-media/paw-camel.jpg"
-            },
-            {
-              "value": 600,
-              "text": "Чья это лапка?",
-              "answer": "Кенгуру",
-              "image": "/media/party-media/paw-kangaroo.jpg"
-            },
-            {
-              "value": 800,
-              "text": "Чья это лапка?",
-              "answer": "Крота",
-              "image": "/media/party-media/paw-mole.jpg"
-            },
-            {
-              "value": 1000,
-              "text": "Чья это лапка?",
-              "answer": "Тарантула",
-              "image": "/media/party-media/paw-tarantula.jpg"
-            }
-          ]
-        },
-        {
-          "name": "Музыка из Никелодеон",
-          "questions": [
-            {
-              "value": 200,
-              "text": "Заставка какого мультфильма?",
-              "answer": "Губка Боб Квадратные Штаны (SpongeBob SquarePants)",
-              "audio": "/media/party-media/nick-spongebob.mp3"
-            },
-            {
-              "value": 400,
-              "text": "Заставка какого мультфильма?",
-              "answer": "Ох уж эти детки (Rugrats)",
-              "audio": "/media/party-media/nick-rugrats.mp3"
-            },
-            {
-              "value": 600,
-              "text": "Заставка какого мультфильма?",
-              "answer": "Котопёс (CatDog)",
-              "audio": "/media/party-media/nick-catdog.mp3"
-            },
-            {
-              "value": 800,
-              "text": "Заставка какого мультфильма?",
-              "answer": "Крутые бобры (The Angry Beavers)",
-              "audio": "/media/party-media/nick-beavers.mp3"
-            },
-            {
-              "value": 1000,
-              "text": "Заставка какого мультфильма?",
-              "answer": "Новая жизнь Рокко (Rocko’s Modern Life)",
-              "audio": "/media/party-media/nick-rocko.mp3"
-            },
-            {
-              "value": 1200,
-              "text": "Заставка какого мультфильма?",
-              "answer": "Ааах!!! Настоящие монстры (Aaahh!!! Real Monsters)",
-              "audio": "/media/party-media/nick-monsters.mp3"
             }
           ]
         },

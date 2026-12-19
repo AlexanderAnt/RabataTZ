@@ -143,11 +143,11 @@
       case 'question': {
         let h = '<div class="qcat">' + esc(c.category) + ' · ' + c.value + '</div><div class="qtext">' + esc(c.text) + '</div>' +
           (c.image ? '<img class="qthumb" src="' + esc(c.image) + '">' : '') +
-          (c.audio || c.video ? '<button class="replay" data-act="replay">↻ Повторить ' + (c.video ? 'видео' : 'музыку') + ' с начала <kbd class="desk">R</kbd></button>' : '') +
+          (c.audio || c.video ? '<button class="replay" data-act="replay">↻ Повторить ' + (c.video ? 'видео' : 'музыку') + ' с начала</button>' : '') +
           '<div class="qans">Ответ: <b>' + esc(c.answer) + '</b></div>' +
           (S.tvBlocked ? '<div class="tvblocked">🔇 Браузер не даёт табло играть звук. Кликните один раз по окну табло — и нажмите «Повторить».</div>' : '');
         const pauseBtn = '<button data-act="pause" style="width:100%;margin:8px 0" class="' + (c.paused ? 'primary' : '') + '">' +
-          (c.paused ? '▶ Продолжить время' : '⏸ Пауза (кнопки открыты, время стоит)') + ' <kbd class="desk">P</kbd></button>';
+          (c.paused ? '▶ Продолжить время' : '⏸ Пауза (кнопки открыты, время стоит)') + ' <kbd class="desk">Пробел</kbd></button>';
         if (c.state === 'answering') {
           const p = player(c.answeringId);
           h += '<div class="ansname" style="background:' + (p ? p.color : '#ffd740') + '">' + esc(p ? p.name : '?') + '</div>' +
@@ -169,7 +169,7 @@
         let res = c.result === 'correct' ? '✓ ' + esc((player(c.winnerId) || {}).name) + ' +' + c.value : c.result === 'timeout' ? 'Время вышло' : 'Никто не ответил';
         return '<div class="qcat">' + esc(c.category) + ' · ' + c.value + '</div><div class="qtext">' + esc(c.text) + '</div>' +
           '<div class="qans">Ответ: <b>' + esc(c.answer) + '</b></div><div class="state">' + res + '</div>' +
-          (c.answerAudio ? '<button class="replay" data-act="replay">↻ Повторить песню <kbd class="desk">R</kbd></button>' : '') +
+          (c.answerAudio ? '<button class="replay" data-act="replay">↻ Повторить песню</button>' : '') +
           '<button class="primary big" data-act="board">К табло →</button>';
       }
       case 'results':
@@ -361,23 +361,12 @@
     if (item) { e.preventDefault(); useWifiImage(item.getAsFile()); }
   });
 
+  // единственная клавиша: пробел — пауза / продолжить время вопроса
   document.addEventListener('keydown', (e) => {
     if (!S || !$('settings').classList.contains('hidden')) return;
     if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
-    const c = S.current;
-    const k = e.code;
-    if ((e.metaKey || e.ctrlKey) && k === 'KeyZ') { e.preventDefault(); act('undo'); return; }
-    if (k === 'KeyP' && !e.metaKey && !e.ctrlKey && S.phase === 'question') { e.preventDefault(); act('pause'); return; }
-    if (k === 'KeyR' && !e.metaKey && !e.ctrlKey && c && (c.audio || c.video || c.answerAudio)) { e.preventDefault(); act('replay'); return; }
-    if (S.phase === 'question' && c && c.state === 'answering') {
-      if (k === 'Enter' || k === 'NumpadEnter') { e.preventDefault(); act('judge', { correct: true }); }
-      else if (k === 'Backspace' || k === 'Delete') { e.preventDefault(); act('judge', { correct: false }); }
-    } else if (k === 'Space') {
-      e.preventDefault();
-      if (S.phase === 'question' && c && c.state === 'reading') act('armNow');
-      else if (S.phase === 'question') act('reveal');
-      else if (S.phase === 'answer') act('board');
-      else if (S.phase === 'lobby' && S.players.length) act('start');
-    }
+    if (e.code !== 'Space') return;
+    e.preventDefault();
+    if (S.phase === 'question' && S.current) act('pause');
   });
 })();

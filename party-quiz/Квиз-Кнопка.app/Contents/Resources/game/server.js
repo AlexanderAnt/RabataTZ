@@ -78,14 +78,10 @@ const settings = Object.assign({
   answerWindow: 15,      // сек: сколько ждём нажатия
   rearmWindow: 5,        // сек: минимум времени, если после неверного ответа осталось меньше
   wrongPenalty: true,    // минус за неверный ответ
-  freezeOn: true,        // игроки могут за очки заморозить кнопку соперника
-  freezeSec: 1,          // на сколько секунд позже откроется кнопка у замороженного
-  freezeLimit: 0,        // сколько заморозок игрок может купить за раунд (0 — без ограничений, лишь бы хватало очков)
   packFile: 'party-media.json',
   pin: process.env.HOST_PIN || String(1000 + Math.floor(Math.random() * 9000)),
 }, readJson(SETTINGS_FILE, {}));
 if (process.env.HOST_PIN) settings.pin = process.env.HOST_PIN;
-delete settings.freezePerRound; // старая настройка (была 1 за раунд) — теперь freezeLimit
 
 function detectSsid() {
   const tries = {
@@ -211,12 +207,10 @@ let game = {
   current: null,
   chooserId: null,
   players: [],        // {id, token, name, color, score}
-  freezes: [],        // {id, by, target, round, cost, qk, charged}: qk — вопрос, на котором сработает (null — следующий)
 };
 const saved = readJson(STATE_FILE, null);
 if (saved && saved.players) {
   game = Object.assign(game, saved);
-  if (!Array.isArray(game.freezes)) game.freezes = [];
   if (packMigrated) { // табло от старого пака не подходит новому
     game.used = {}; game.current = null; game.round = 0;
     if (game.phase !== 'lobby') game.phase = 'board';
@@ -252,7 +246,6 @@ function save() {
 function snapshot() {
   history.push(clone({
     phase: game.phase, round: game.round, used: game.used, current: game.current, chooserId: game.chooserId,
-    freezes: game.freezes,
     scores: game.players.reduce((m, p) => (m[p.id] = p.score, m), {}),
   }));
   if (history.length > 50) history.shift();
@@ -263,13 +256,6 @@ function undo() {
   clearTimer();
   game.phase = s.phase; game.round = s.round; game.used = s.used; game.current = s.current; game.chooserId = s.chooserId;
   game.players.forEach(p => { if (s.scores[p.id] !== undefined) p.score = s.scores[p.id]; });
-  if (s.freezes) {
-    // заморозки, купленные игроками уже после снимка, отмена ведущего не трогает
-    const had = new Set(s.freezes.map(f => f.id));
-    const later = game.freezes.filter(f => !had.has(f.id) && !f.charged);
-    later.forEach(f => { if (f.qk && !game.used[f.qk]) f.qk = null; });
-    game.freezes = s.freezes.concat(later);
-  }
   if (game.phase === 'question' && game.current) {
     if (game.current.state === 'reading') startReading();
     else if (game.current.state === 'armed') { if (game.current.paused) armPaused(); else arm(settings.rearmWindow); }
@@ -288,7 +274,6 @@ function arm(sec) {
   clearTimer();
   const cur = game.current;
   cur.state = 'armed';
-  if (!cur.armedAt) cur.armedAt = Date.now(); // от этого момента считаем заморозки
   cur.answeringId = null;
   cur.until = Date.now() + sec * 1000;
   timer = setTimeout(() => { reveal('timeout'); broadcast(); emit('sound', { type: 'timeout' }); }, sec * 1000);
@@ -306,7 +291,6 @@ function armPaused() {
   clearTimer();
   const cur = game.current;
   cur.state = 'armed';
-  if (!cur.armedAt) cur.armedAt = Date.now();
   cur.answeringId = null;
   cur.until = 0;
 }
@@ -344,75 +328,7 @@ function openQuestion(c, q) {
     locked: [], result: null, winnerId: null,
   };
   game.phase = 'question';
-  // заморозки, купленные между вопросами, срабатывают на этом вопросе
-  const k = qkey(game.round, c, q);
-  game.freezes.forEach(f => { if (!f.qk && f.round === game.round) f.qk = k; });
   startReading();
-}
-
-// ---------------------------------------------------------------- заморозка соперника
-// Цена — самый дешёвый вопрос раунда. Очки списываются в конце раунда, чтобы по табло нельзя было понять, кто заморозил.
-function freezeCost() {
-  const R = pack.rounds[game.round];
-  const vals = R ? [].concat(...R.categories.map(c => c.questions.map(q => Number(q.value) || 0))).filter(v => v > 0) : [];
-  return vals.length ? Math.min(...vals) : 100;
-}
-function freezeDebt(pid) { return game.freezes.filter(f => f.by === pid && !f.charged).reduce((s, f) => s + f.cost, 0); }
-// null — без ограничений
-function freezesLeft(pid) {
-  if (!settings.freezeLimit) return null;
-  return Math.max(0, settings.freezeLimit - game.freezes.filter(f => f.by === pid && f.round === game.round).length);
-}
-function curKey() { const c = game.current; return c ? qkey(c.r, c.c, c.q) : null; }
-// сколько ещё мс кнопка игрока заморожена (заморозки складываются)
-function frozenMs(pid) {
-  const cur = game.current;
-  if (!cur || !cur.armedAt || cur.state === 'done') return 0;
-  const k = curKey(), n = game.freezes.filter(f => f.qk === k && f.target === pid).length;
-  return n ? Math.max(0, cur.armedAt + n * settings.freezeSec * 1000 - Date.now()) : 0;
-}
-// на какой вопрос сработает заморозка, купленная сейчас: текущий (пока его читают) или следующий (null)
-function freezeTargetQk() { return game.phase === 'question' ? curKey() : null; }
-// на один вопрос игрок покупает не больше одной заморозки
-function boughtForThisQ(pid) { const k = freezeTargetQk(); return game.freezes.some(f => f.by === pid && !f.charged && f.qk === k); }
-function freezeWindowOpen() {
-  return game.phase === 'board' || game.phase === 'answer' || (game.phase === 'question' && game.current && game.current.state === 'reading');
-}
-function buyFreeze(p, targetId) {
-  if (!settings.freezeOn) throw new Error('Ведущий выключил заморозку');
-  const t = player(targetId);
-  if (!t || t.id === p.id) throw new Error('Выберите соперника');
-  if (!freezeWindowOpen()) throw new Error('Заморозку покупают между вопросами — пока кнопки закрыты');
-  if (freezesLeft(p.id) === 0) throw new Error('В этом раунде заморозки кончились');
-  if (boughtForThisQ(p.id)) throw new Error('На этот вопрос вы уже заморозили соперника');
-  const cost = freezeCost();
-  if (p.score - freezeDebt(p.id) < cost) throw new Error('Нужно ' + cost + ' очков');
-  const now = game.phase === 'question';
-  game.freezes.push({ id: rid(4), by: p.id, target: t.id, round: game.round, cost, qk: freezeTargetQk(), charged: false });
-  return { ok: true, cost, now, target: t.name };
-}
-// конец раунда: списываем сработавшие заморозки, несработавшие отменяем бесплатно
-function settleFreezes() {
-  game.freezes.forEach(f => { const p = player(f.by); if (f.qk && !f.charged && p) { p.score -= f.cost; f.charged = true; } });
-  game.freezes = [];
-}
-function freezeInfo(pid) {
-  const p = player(pid);
-  const cost = freezeCost(), left = freezesLeft(pid), debt = freezeDebt(pid);
-  let why = '';
-  if (!settings.freezeOn) why = 'off';
-  else if (left === 0) why = 'Заморозки на этот раунд кончились';
-  else if (boughtForThisQ(pid)) why = 'На этот вопрос вы уже заморозили соперника';
-  else if (p && p.score - debt < cost) why = 'Нужно ' + cost + ' очков';
-  else if (game.players.length < 2) why = 'Нет соперников';
-  return {
-    on: settings.freezeOn, cost, left, debt, why, open: freezeWindowOpen(),
-    can: settings.freezeOn && !why && freezeWindowOpen(),
-    frozenMs: frozenMs(pid),
-    // мои заморозки: next — сработает на следующем вопросе, now — на этом (кнопки ещё закрыты), done — уже сработала
-    mine: game.freezes.filter(f => f.by === pid && !f.charged).map(f => ({ target: (player(f.target) || {}).name || '?',
-      state: !f.qk ? 'next' : (f.qk === curKey() && game.current && !game.current.armedAt ? 'now' : 'done') })),
-  };
 }
 
 function buzz(p) {
@@ -423,8 +339,6 @@ function buzz(p) {
   }
   if (cur.locked.indexOf(p.id) >= 0) return { status: 'locked' };
   if (cur.state === 'reading') return { status: 'early' };
-  const fz = cur.state === 'armed' ? frozenMs(p.id) : 0;
-  if (fz > 0) return { status: 'frozen', ms: fz };
   if (cur.state !== 'armed') return { status: cur.answeringId === p.id ? 'you' : 'late' };
   clearTimer();
   cur.state = 'answering';
@@ -474,25 +388,21 @@ function hostAction(a, body) {
     case 'board': clearTimer(); snapshot(); game.phase = 'board'; game.current = null; break;
     case 'round':
       snapshot(); clearTimer();
-      if (Number(body.round) !== game.round) settleFreezes();
       game.round = Math.max(0, Math.min(pack.rounds.length - 1, Number(body.round)));
       game.phase = 'board'; game.current = null; break;
     case 'nextRound':
-      snapshot(); clearTimer(); game.current = null; settleFreezes();
+      snapshot(); clearTimer(); game.current = null;
       if (game.round + 1 < pack.rounds.length) { game.round++; game.phase = 'board'; } else game.phase = 'results';
       break;
-    case 'results': snapshot(); clearTimer(); game.current = null; settleFreezes(); game.phase = 'results'; break;
+    case 'results': snapshot(); clearTimer(); game.current = null; game.phase = 'results'; break;
     case 'lobby': snapshot(); clearTimer(); game.current = null; game.phase = 'lobby'; break;
     case 'reset':
       clearTimer(); history = [];
-      game.phase = 'lobby'; game.round = 0; game.used = {}; game.current = null; game.chooserId = null; game.freezes = [];
+      game.phase = 'lobby'; game.round = 0; game.used = {}; game.current = null; game.chooserId = null;
       if (body.players) game.players = []; else game.players.forEach(p => { p.score = 0; });
       break;
     case 'undo': if (!undo()) throw new Error('Нечего отменять'); break;
-    case 'kick':
-      game.players = game.players.filter(p => p.id !== body.id); kickClients(body.id);
-      game.freezes = game.freezes.filter(f => f.by !== body.id && f.target !== body.id);
-      break;
+    case 'kick': game.players = game.players.filter(p => p.id !== body.id); kickClients(body.id); break;
     case 'score': {
       const p = player(body.id); if (!p) throw new Error('Нет игрока');
       snapshot();
@@ -501,12 +411,10 @@ function hostAction(a, body) {
     }
     case 'chooser': game.chooserId = body.id || null; break;
     case 'settings': {
-      const keys = ['wifiSsid', 'wifiPass', 'wifiType', 'wifiHidden', 'hostIp', 'armDelay', 'answerWindow', 'rearmWindow', 'wrongPenalty', 'pin', 'freezeOn', 'freezeSec', 'freezeLimit'];
+      const keys = ['wifiSsid', 'wifiPass', 'wifiType', 'wifiHidden', 'hostIp', 'armDelay', 'answerWindow', 'rearmWindow', 'wrongPenalty', 'pin'];
       keys.forEach(k => { if (body[k] !== undefined) settings[k] = body[k]; });
       ['armDelay', 'answerWindow', 'rearmWindow'].forEach(k => { settings[k] = Math.max(0, Number(settings[k]) || 0); });
-      settings.wifiHidden = !!settings.wifiHidden; settings.wrongPenalty = !!settings.wrongPenalty; settings.freezeOn = !!settings.freezeOn;
-      settings.freezeSec = Math.min(10, Math.max(0.5, Number(settings.freezeSec) || 1));
-      settings.freezeLimit = Math.min(20, Math.max(0, Math.round(Number(settings.freezeLimit) || 0)));
+      settings.wifiHidden = !!settings.wifiHidden; settings.wrongPenalty = !!settings.wrongPenalty;
       settings.pin = String(settings.pin || '').trim() || '0000';
       writeJson(SETTINGS_FILE, settings);
       break;
@@ -520,7 +428,7 @@ function hostAction(a, body) {
         loadPackFile(name);
       } else loadPackFile(body.file);
       clearTimer(); history = [];
-      game.round = 0; game.used = {}; game.current = null; game.freezes = [];
+      game.round = 0; game.used = {}; game.current = null;
       if (game.phase !== 'lobby') game.phase = 'board';
       break;
     }
@@ -543,8 +451,6 @@ function publicView(role) {
       answeringId: cur.answeringId, lastWrongId: cur.lastWrongId, locked: cur.locked,
       paused: !!cur.paused, pausedMs: cur.paused ? (cur.leftMs || 0) : 0,
       result: cur.result, winnerId: cur.winnerId,
-      // кто сейчас заморожен (кто заморозил — не показываем)
-      frozen: game.players.map(p => ({ id: p.id, ms: frozenMs(p.id) })).filter(x => x.ms > 0),
       answer: (game.phase === 'answer' || role === 'host') ? Q.answer : null,
       answerImage: (game.phase === 'answer' || role === 'host') ? (Q.answerImage || null) : null,
       answerAudio: (game.phase === 'answer' || role === 'host') ? (Q.answerAudio || null) : null,
@@ -582,9 +488,6 @@ function publicView(role) {
     v.canUndo = history.length > 0;
     v.tvBlocked = tvBlocked;
     v.canUpdate = !!(LAUNCHER && SUP);
-    const nm = (id) => (player(id) || {}).name || '?';
-    v.freezes = game.freezes.map(f => ({ by: nm(f.by), target: nm(f.target), cost: f.cost, when: !f.qk ? 'следующий вопрос' : (f.qk === curKey() && game.current && !game.current.armedAt ? 'этот вопрос' : 'сработала') }));
-    v.freezeCost = freezeCost();
   }
   return v;
 }
@@ -601,7 +504,7 @@ function broadcast() {
   for (const c of clients) {
     const role = c.role === 'host' ? 'host' : c.role === 'tv' ? 'tv' : 'player';
     if (!cache[role]) cache[role] = publicView(role);
-    sseSend(c, 'state', c.playerId ? Object.assign({}, cache[role], { me: freezeInfo(c.playerId) }) : cache[role]);
+    sseSend(c, 'state', cache[role]);
   }
   save();
 }
@@ -711,7 +614,7 @@ const server = http.createServer(async (req, res) => {
       res.write('retry: 1500\n\n');
       clients.add(c);
       if (c.playerId) online[c.playerId] = (online[c.playerId] || 0) + 1;
-      sseSend(c, 'state', c.playerId ? Object.assign(publicView('player'), { me: freezeInfo(c.playerId) }) : publicView(role === 'player' ? 'player' : role));
+      sseSend(c, 'state', publicView(role === 'player' ? 'player' : role));
       if (c.playerId) broadcast();
       res.on('error', () => {});
       req.on('close', () => { if (dropClient(c)) broadcast(); });
@@ -756,14 +659,6 @@ const server = http.createServer(async (req, res) => {
       } else if (name) pl.name = name;
       broadcast();
       return json(res, 200, { id: pl.id, token: pl.token, name: pl.name, color: pl.color });
-    }
-
-    if (p === '/api/freeze') {
-      const pl = game.players.find(x => x.token === body.token);
-      if (!pl) return json(res, 401, { error: 'unknown player' });
-      const r = buyFreeze(pl, body.target);
-      broadcast();
-      return json(res, 200, r);
     }
 
     if (p === '/api/buzz') {

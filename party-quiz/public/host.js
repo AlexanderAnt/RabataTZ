@@ -190,11 +190,6 @@
       '<button data-score="' + p.id + '" data-d="' + step + '">+' + step + '</button>' +
       '<button class="x" data-kick="' + p.id + '">✕</button></div>'
     ).join('') || '<div class="note">Пока никого</div>';
-    // ведущему видно, кто кого заморозил (игрокам и на ТВ — нет)
-    const fz = S.freezes || [];
-    $('freezeLog').innerHTML = !S.settings.freezeOn ? '' :
-      '❄ Заморозка стоит ' + S.freezeCost + ' (списывается в конце раунда)' +
-      fz.map((f) => '<br>' + esc(f.by) + ' → ' + esc(f.target) + ' · ' + f.when + ' · −' + f.cost).join('');
   }
 
   // ------------------------------------------------------------ клики
@@ -228,7 +223,7 @@
   $('undoBtn').addEventListener('click', () => act('undo'));
 
   // ------------------------------------------------------------ настройки
-  const fields = ['wifiSsid', 'wifiPass', 'wifiType', 'wifiHidden', 'hostIp', 'armDelay', 'answerWindow', 'rearmWindow', 'wrongPenalty', 'pin', 'freezeOn', 'freezeSec', 'freezeLimit'];
+  const fields = ['wifiSsid', 'wifiPass', 'wifiType', 'wifiHidden', 'hostIp', 'armDelay', 'answerWindow', 'rearmWindow', 'wrongPenalty', 'pin'];
   function fillSettings() {
     const s = S.settings;
     $('s_hostIp').innerHTML = '<option value="">Автоматически</option>' +

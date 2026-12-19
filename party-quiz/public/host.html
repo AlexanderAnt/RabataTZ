@@ -37,7 +37,6 @@
       </div>
       <h3 class="sec">Игроки <span id="pcount"></span></h3>
       <section id="players"></section>
-      <div id="freezeLog" class="note"></div>
     </div>
   </div>
   <div id="toast" class="hidden"></div>
@@ -64,9 +63,6 @@
     <label>Ожидание нажатия, сек<input id="s_answerWindow" type="number" min="1"></label>
     <label>Минимум времени после неверного ответа, сек<input id="s_rearmWindow" type="number" min="1"></label>
     <label class="row"><input type="checkbox" id="s_wrongPenalty"> Штраф за неверный ответ</label>
-    <label class="row"><input type="checkbox" id="s_freezeOn"> Заморозка соперника за очки</label>
-    <label>Заморозка: на сколько секунд позже открывается кнопка<input id="s_freezeSec" type="number" min="0.5" max="10" step="0.5"></label>
-    <label>Заморозок на игрока за раунд (0 — без ограничений)<input id="s_freezeLimit" type="number" min="0" max="20"></label>
     <label>PIN ведущего<input id="s_pin"></label>
     <button id="saveSet" class="primary">Сохранить</button>
 

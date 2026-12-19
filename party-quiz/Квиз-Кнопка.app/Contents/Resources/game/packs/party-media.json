@@ -197,9 +197,9 @@
             {
               "value": 300,
               "text": "Лицо подменили. Какая актриса на самом деле играет эту роль?",
-              "answer": "Кирстен Данст («Человек-паук», 2002)",
-              "video": "/media/party-media/actress-spiderman.mp4",
-              "answerImage": "/media/party-media/actress-spiderman-a.jpg"
+              "answer": "Кира Найтли («Пираты Карибского моря: На краю света», 2007)",
+              "video": "/media/party-media/actress-pirates.mp4",
+              "answerImage": "/media/party-media/actress-pirates-a.jpg"
             },
             {
               "value": 400,
@@ -211,9 +211,9 @@
             {
               "value": 500,
               "text": "Лицо подменили. Какая актриса на самом деле играет эту роль?",
-              "answer": "Кира Найтли («Пираты Карибского моря: На краю света», 2007)",
-              "video": "/media/party-media/actress-pirates.mp4",
-              "answerImage": "/media/party-media/actress-pirates-a.jpg"
+              "answer": "Кирстен Данст («Человек-паук», 2002)",
+              "video": "/media/party-media/actress-spiderman.mp4",
+              "answerImage": "/media/party-media/actress-spiderman-a.jpg"
             }
           ]
         }

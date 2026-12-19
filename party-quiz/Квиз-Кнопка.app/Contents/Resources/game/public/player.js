@@ -154,7 +154,22 @@
   else btn.addEventListener('touchstart', press, { passive: false });
   btn.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  // Не даём экрану гаснуть там, где это доступно
+  // Не даём экрану телефона гаснуть. Штатный Wake Lock браузеры дают только сайтам на https, а игра открыта
+  // по http из локальной сети — поэтому, как NoSleep.js, крутим крошечное беззвучное видео: пока оно «играет»,
+  // iPhone и Android экран не гасят. Запустить видео можно только по касанию — включаем на любом касании
+  // (после блокировки экрана или сворачивания видео останавливается, и следующее касание включит его снова).
+  let noSleep = null, noSleepAt = 0;
+  function keepAwake() {
+    const now = Date.now();
+    if (now - noSleepAt < 1500 || !window.NoSleep) return;
+    noSleepAt = now;
+    try {
+      if (!noSleep) noSleep = new window.NoSleep();
+      const v = noSleep.noSleepVideo;
+      if (!noSleep.isEnabled || (v && v.paused)) { const p = noSleep.enable(); if (p && p.catch) p.catch(() => {}); }
+    } catch (e) { /* */ }
+  }
+  ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((ev) => document.addEventListener(ev, keepAwake, { capture: true, passive: true }));
   async function wake() { try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) { /* */ } }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { wake(); if (token) connect(); } });
   wake();
